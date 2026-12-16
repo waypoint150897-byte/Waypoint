@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waypoint</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --muted:#8b93a7; --accent:#4cc9a0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.5; }
+  .wrap { max-width:720px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:0; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  input, select, textarea, button { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%; }
+  textarea { min-height:90px; resize:vertical; }
+  button { cursor:pointer; width:auto; }
+  button.primary { background:var(--accent); color:#0a1a14; border:none; font-weight:600; }
+  button.danger { color:#ff7b7b; }
+  .row { display:flex; gap:8px; margin-bottom:10px; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; }
+  .chip { white-space:nowrap; border-radius:20px; padding:6px 14px; }
+  .chip.on { background:var(--accent); color:#0a1a14; border-color:var(--accent); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; }
+  details > summary { cursor:pointer; font-weight:600; list-style:none; }
+  details > summary::-webkit-details-marker { display:none; }
+  .meta { color:var(--muted); font-size:13px; margin-top:2px; }
+  .label { color:var(--accent); font-size:12px; font-weight:700; text-transform:uppercase; margin-top:12px; }
+  .body { white-space:pre-wrap; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .panel > summary { color:var(--accent); }
+  .panel form { margin-top:12px; display:grid; gap:10px; }
+  .hidden { display:none; }
+  .err { color:#ff7b7b; font-size:14px; min-height:20px; }
+  .empty { color:var(--muted); text-align:center; padding:24px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div id="loginView" class="hidden">
+    <h1 style="margin:40px 0 16px">Waypoint</h1>
+    <form id="loginForm" class="panel" style="display:grid;gap:10px">
+      <input id="email" type="email" placeholder="Email" required autocomplete="username">
+      <input id="password" type="password" placeholder="Password" required autocomplete="current-password">
+      <button class="primary" type="submit">Masuk</button>
+      <div id="loginErr" class="err"></div>
+    </form>
+  </div>
+
+  <!-- APLIKASI -->
+  <div id="appView" class="hidden">
+    <header>
+      <h1>Waypoint</h1>
+      <button id="logoutBtn">Keluar</button>
+    </header>
+
+    <div id="cats" class="chips"></div>
+
+    <details class="panel">
+      <summary>+ Kategori baru</summary>
+      <form id="catForm">
+        <input id="catName" placeholder="Nama kategori" required>
+        <input id="catDesc" placeholder="Deskripsi singkat (opsional)">
+        <button class="primary" type="submit">Simpan kategori</button>
+      </form>
+    </details>
+
+    <details class="panel">
+      <summary>+ Materi baru</summary>
+      <form id="matForm">
+        <select id="matCat" required></select>
+        <input id="matTitle" placeholder="Judul" required>
+        <select id="matType" required></select>
+        <textarea id="matContent" placeholder="Isi materi" required></textarea>
+        <textarea id="matWhy" placeholder="Alasan di balik konsep (opsional)"></textarea>
+        <textarea id="matHow" placeholder="Cara menerapkan (opsional)"></textarea>
+        <input id="matSource" placeholder="Sumber (opsional)">
+        <button class="primary" type="submit">Simpan materi</button>
+      </form>
+    </details>
+
+    <div class="row">
+      <input id="search" placeholder="Cari materi...">
+      <select id="typeFilter" style="max-width:190px"></select>
+    </div>
+
+    <div id="catActions" class="row hidden">
+      <button id="delCatBtn" class="danger">Hapus kategori ini</button>
+    </div>
+
+    <div id="list"></div>
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = 'https://ebdyorzoyzayqlbkkxhb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_T39MMstlq1W7CqHxkWq13Q__VNDNioE';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const TYPES = {
+  praktis: 'Pengetahuan praktis',
+  teori: 'Teori & konsep',
+  strategi: 'Strategi & teknik',
+  psikologi: 'Psikologi perilaku',
+  pengalaman: 'Pengalaman nyata',
+  analisis: 'Analisis kritis'
+};
+
+let categories = [];
+let materials = [];
+let activeCat = 'all';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+function show(view) {
+  $('loginView').classList.toggle('hidden', view !== 'login');
+  $('appView').classList.toggle('hidden', view !== 'app');
+}
+
+async function init() {
+  $('matType').innerHTML = Object.entries(TYPES)
+    .map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('typeFilter').innerHTML = '<option value="all">Semua jenis</option>' +
+    Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+
+  const { data } = await db.auth.getSession();
+  if (data.session) {
+    show('app');
+    await loadData();
+  } else {
+    show('login');
+  }
+}
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('loginErr').textContent = '';
+  const { error } = await db.auth.signInWithPassword({
+    email: $('email').value.trim(),
+    password: $('password').value
+  });
+  if (error) {
+    $('loginErr').textContent = 'Gagal masuk: ' + error.message;
+    return;
+  }
+  show('app');
+  await loadData();
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  await db.auth.signOut();
+  show('login');
+});
+
+async function loadData() {
+  const [c, m] = await Promise.all([
+    db.from('categories').select('*').order('name'),
+    db.from('materials').select('*').order('created_at', { ascending: false })
+  ]);
+  if (c.error || m.error) {
+    alert('Gagal memuat data: ' + (c.error || m.error).message);
+    return;
+  }
+  categories = c.data;
+  materials = m.data;
+  render();
+}
+
+function render() {
+  if (activeCat !== 'all' && !categories.find((c) => c.id === activeCat)) activeCat = 'all';
+
+  $('cats').innerHTML =
+    `<button class="chip ${activeCat === 'all' ? 'on' : ''}" data-c="all">Semua</button>` +
+    categories.map((c) =>
+      `<button class="chip ${activeCat === c.id ? 'on' : ''}" data-c="${c.id}">${esc(c.name)}</button>`
+    ).join('');
+
+  $('matCat').innerHTML = categories.length
+    ? categories.map((c) => `<option value="${c.id}" ${activeCat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')
+    : '<option value="">Buat kategori dulu</option>';
+
+  $('catActions').classList.toggle('hidden', activeCat === 'all');
+
+  const q = $('search').value.trim().toLowerCase();
+  const type = $('typeFilter').value;
+  const catName = (id) => (categories.find((c) => c.id === id) || {}).name || '';
+
+  const list = materials.filter((m) =>
+    (activeCat === 'all' || m.category_id === activeCat) &&
+    (type === 'all' || m.type === type) &&
+    (!q || (m.title + ' ' + m.content).toLowerCase().includes(q))
+  );
+
+  $('list').innerHTML = list.length ? list.map((m) => `
+    <div class="card">
+      <details>
+        <summary>${esc(m.title)}
+          <div class="meta">${esc(catName(m.category_id))} · ${esc(TYPES[m.type] || m.type)}</div>
+        </summary>
+        <div class="label">Isi</div>
+        <div class="body">${esc(m.content)}</div>
+        ${m.why ? `<div class="label">Alasan di baliknya</div><div class="body">${esc(m.why)}</div>` : ''}
+        ${m.how_to_apply ? `<div class="label">Cara menerapkan</div><div class="body">${esc(m.how_to_apply)}</div>` : ''}
+        ${m.source ? `<div class="meta" style="margin-top:12px">Sumber: ${esc(m.source)}</div>` : ''}
+        <div style="margin-top:12px"><button class="danger" data-del="${m.id}">Hapus materi</button></div>
+      </details>
+    </div>`).join('')
+    : '<div class="empty">Belum ada materi.</div>';
+}
+
+$('cats').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-c]');
+  if (!b) return;
+  activeCat = b.dataset.c;
+  render();
+});
+
+$('search').addEventListener('input', render);
+$('typeFilter').addEventListener('change', render);
+
+$('catForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { error } = await db.from('categories').insert({
+    name: $('catName').value.trim(),
+    description: $('catDesc').value.trim() || null
+  });
+  if (error) { alert('Gagal menyimpan: ' + error.message); return; }
+  $('catForm').reset();
+  await loadData();
+});
+
+$('matForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!$('matCat').value) { alert('Buat kategori dulu.'); return; }
+  const { error } = await db.from('materials').insert({
+    category_id: $('matCat').value,
+    title: $('matTitle').value.trim(),
+    type: $('matType').value,
+    content: $('matContent').value.trim(),
+    why: $('matWhy').value.trim() || null,
+    how_to_apply: $('matHow').value.trim() || null,
+    source: $('matSource').value.trim() || null
+  });
+  if (error) { alert('Gagal menyimpan: ' + error.message); return; }
+  $('matForm').reset();
+  await loadData();
+});
+
+$('list').addEventListener('click', async (e) => {
+  const id = e.target.dataset.del;
+  if (!id) return;
+  if (!confirm('Hapus materi ini?')) return;
+  const { error } = await db.from('materials').delete().eq('id', id);
+  if (error) { alert('Gagal menghapus: ' + error.message); return; }
+  await loadData();
+});
+
+$('delCatBtn').addEventListener('click', async () => {
+  if (activeCat === 'all') return;
+  if (!confirm('Hapus kategori ini beserta semua materi di dalamnya?')) return;
+  const { error } = await db.from('categories').delete().eq('id', activeCat);
+  if (error) { alert('Gagal menghapus:
