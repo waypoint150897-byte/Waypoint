@@ -9,7 +9,7 @@
   :root { --bg:#0F1B2D; --card:#1A2B45; --deep:#13233A; --line:#2B4063; --text:#F5EFE0; --muted:#8FA3BF; --accent:#D4A64A; --on-accent:#0F1B2D; --danger:#FF8A80; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.55; }
-  .wrap { max-width:720px; margin:0 auto; padding:16px; }
+  .wrap { max-width:960px; margin:0 auto; padding:16px; }
   h1 { font-size:22px; margin:0; font-weight:600; letter-spacing:0.2px; }
   header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
   .brand { display:flex; align-items:center; gap:10px; }
@@ -44,6 +44,18 @@
   .hero h1 { font-size:30px; margin-top:14px; }
   .hero p { color:var(--muted); margin:4px 0 0; }
   #loginForm { margin-top:16px; }
+  .bento { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:12px; }
+  @media (min-width:700px) { .bento { grid-template-columns:repeat(4,1fr); } }
+  .tile { display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:130px; padding:16px; text-align:left; width:100%; background:var(--card); border:1px solid var(--line); border-radius:20px; }
+  .tile.big { grid-column:span 2; background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .tile.big .meta { color:var(--on-accent); opacity:.75; }
+  .t-name { font-size:17px; font-weight:600; }
+  .t-count { font-size:13px; color:var(--accent); font-weight:600; }
+  .tile.big .t-count { color:var(--on-accent); }
+  .bento .card { margin:0; border-left:1px solid var(--line); border-radius:20px; padding:16px; }
+  .bento .card:nth-child(5n+1) { grid-column:span 2; }
+  .bento .card:has(details[open]) { grid-column:1 / -1; }
+  .bento .empty { grid-column:1 / -1; }
 </style>
 </head>
 <body>
@@ -99,6 +111,8 @@
 
     <div id="cats" class="chips"></div>
 
+    <div id="catGrid" class="bento"></div>
+
     <details class="panel">
       <summary>+ Kategori baru</summary>
       <form id="catForm">
@@ -131,7 +145,7 @@
       <button id="delCatBtn" class="danger">Hapus kategori ini</button>
     </div>
 
-    <div id="list"></div>
+    <div id="list" class="bento"></div>
   </div>
 
 </div>
@@ -293,6 +307,14 @@ function render() {
 
   $('catActions').classList.toggle('hidden', activeCat === 'all');
 
+  $('catGrid').classList.toggle('hidden', activeCat !== 'all' || !categories.length);
+  $('catGrid').innerHTML = categories.map((c, i) => {
+    const n = materials.filter((m) => m.category_id === c.id).length;
+    return `<button class="tile ${i % 3 === 0 ? 'big' : ''}" data-c="${c.id}">
+      <div><div class="t-name">${esc(c.name)}</div><div class="meta">${esc(c.description || '')}</div></div>
+      <div class="t-count">${n} materi</div></button>`;
+  }).join('');
+
   const q = $('search').value.trim().toLowerCase();
   const type = $('typeFilter').value;
   const catName = (id) => (categories.find((c) => c.id === id) || {}).name || '';
@@ -320,12 +342,14 @@ function render() {
     : '<div class="empty">Belum ada materi.</div>';
 }
 
-$('cats').addEventListener('click', (e) => {
+function pickCat(e) {
   const b = e.target.closest('[data-c]');
   if (!b) return;
   activeCat = b.dataset.c;
   render();
-});
+}
+$('cats').addEventListener('click', pickCat);
+$('catGrid').addEventListener('click', pickCat);
 
 $('search').addEventListener('input', render);
 $('typeFilter').addEventListener('change', render);
