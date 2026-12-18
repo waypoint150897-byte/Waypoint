@@ -9,7 +9,7 @@
   :root { --bg:#0F1B2D; --card:#1A2B45; --deep:#13233A; --line:#2B4063; --text:#F5EFE0; --muted:#8FA3BF; --accent:#D4A64A; --on-accent:#0F1B2D; --danger:#FF8A80; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.55; }
-  .wrap { max-width:960px; margin:0 auto; padding:16px; }
+  .wrap { max-width:960px; margin:0 auto; padding:16px 16px 100px; }
   h1 { font-size:22px; margin:0; font-weight:600; letter-spacing:0.2px; }
   header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
   .brand { display:flex; align-items:center; gap:10px; }
@@ -32,9 +32,7 @@
   .label { color:var(--accent); font-size:13px; font-weight:600; margin-top:12px; }
   .body { white-space:pre-wrap; }
   .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
-  .panel > summary { color:var(--accent); }
-  .panel form { margin-top:12px; display:grid; gap:10px; }
-  .hidden { display:none; }
+  .hidden { display:none !important; }
   .err { color:var(--danger); font-size:14px; min-height:20px; }
   .empty { color:var(--muted); text-align:center; padding:24px 0; }
   #status { color:var(--muted); padding:12px 0; word-break:break-word; }
@@ -56,12 +54,20 @@
   .bento .card:nth-child(5n+1) { grid-column:span 2; }
   .bento .card:has(details[open]) { grid-column:1 / -1; }
   .bento .empty { grid-column:1 / -1; }
+
+  /* Tombol tambah mengambang + lembar form */
+  .fab { position:fixed; right:20px; bottom:calc(20px + env(safe-area-inset-bottom)); width:56px; height:56px; padding:0; border-radius:50%; background:var(--accent); color:var(--on-accent); border:none; font-size:32px; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(0,0,0,.45); z-index:20; }
+  .sheet-bg { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:30; }
+  .sheet { position:fixed; left:0; right:0; bottom:0; max-width:960px; margin:0 auto; max-height:88vh; overflow-y:auto; background:var(--card); border:1px solid var(--line); border-radius:20px 20px 0 0; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); z-index:31; }
+  .sheet-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
+  .sheet-tabs { display:flex; gap:8px; }
+  .sheet form { display:grid; gap:10px; }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <div id="status">Memuat... (v6)</div>
+  <div id="status">Memuat... (v7)</div>
 
   <script>
     window.onerror = function (msg, src, line) {
@@ -113,29 +119,6 @@
 
     <div id="catGrid" class="bento"></div>
 
-    <details class="panel">
-      <summary>+ Kategori baru</summary>
-      <form id="catForm">
-        <input id="catName" placeholder="Nama kategori" required>
-        <input id="catDesc" placeholder="Deskripsi singkat (opsional)">
-        <button class="primary" type="submit">Simpan kategori</button>
-      </form>
-    </details>
-
-    <details class="panel">
-      <summary>+ Materi baru</summary>
-      <form id="matForm">
-        <select id="matCat" required></select>
-        <input id="matTitle" placeholder="Judul" required>
-        <select id="matType" required></select>
-        <textarea id="matContent" placeholder="Isi materi" required></textarea>
-        <textarea id="matWhy" placeholder="Alasan di balik konsep (opsional)"></textarea>
-        <textarea id="matHow" placeholder="Cara menerapkan (opsional)"></textarea>
-        <input id="matSource" placeholder="Sumber (opsional)">
-        <button class="primary" type="submit">Simpan materi</button>
-      </form>
-    </details>
-
     <div class="row">
       <input id="search" placeholder="Cari materi...">
       <select id="typeFilter" style="max-width:190px"></select>
@@ -146,6 +129,36 @@
     </div>
 
     <div id="list" class="bento"></div>
+
+    <!-- Tombol tambah -->
+    <button id="fab" class="fab" aria-label="Tambah kategori atau materi">+</button>
+    <div id="sheetBg" class="sheet-bg hidden"></div>
+    <div id="sheet" class="sheet hidden">
+      <div class="sheet-head">
+        <div class="sheet-tabs">
+          <button id="tabCat" class="chip on" type="button">Kategori baru</button>
+          <button id="tabMat" class="chip" type="button">Materi baru</button>
+        </div>
+        <button id="sheetClose" type="button">Tutup</button>
+      </div>
+
+      <form id="catForm">
+        <input id="catName" placeholder="Nama kategori" required>
+        <input id="catDesc" placeholder="Deskripsi singkat (opsional)">
+        <button class="primary" type="submit">Simpan kategori</button>
+      </form>
+
+      <form id="matForm" class="hidden">
+        <select id="matCat" required></select>
+        <input id="matTitle" placeholder="Judul" required>
+        <select id="matType" required></select>
+        <textarea id="matContent" placeholder="Isi materi" required></textarea>
+        <textarea id="matWhy" placeholder="Alasan di balik konsep (opsional)"></textarea>
+        <textarea id="matHow" placeholder="Cara menerapkan (opsional)"></textarea>
+        <input id="matSource" placeholder="Sumber (opsional)">
+        <button class="primary" type="submit">Simpan materi</button>
+      </form>
+    </div>
   </div>
 
 </div>
@@ -222,7 +235,28 @@ function show(view) {
   $('status').textContent = '';
   $('loginView').classList.toggle('hidden', view !== 'login');
   $('appView').classList.toggle('hidden', view !== 'app');
+  if (view !== 'app') closeSheet();
 }
+
+/* Lembar tambah kategori / materi */
+function openSheet(which) {
+  const isMat = which === 'mat';
+  $('catForm').classList.toggle('hidden', isMat);
+  $('matForm').classList.toggle('hidden', !isMat);
+  $('tabCat').classList.toggle('on', !isMat);
+  $('tabMat').classList.toggle('on', isMat);
+  $('sheetBg').classList.remove('hidden');
+  $('sheet').classList.remove('hidden');
+}
+function closeSheet() {
+  $('sheetBg').classList.add('hidden');
+  $('sheet').classList.add('hidden');
+}
+$('fab').addEventListener('click', () => openSheet(categories.length ? 'mat' : 'cat'));
+$('tabCat').addEventListener('click', () => openSheet('cat'));
+$('tabMat').addEventListener('click', () => openSheet('mat'));
+$('sheetClose').addEventListener('click', closeSheet);
+$('sheetBg').addEventListener('click', closeSheet);
 
 async function init() {
   setStatus('Kode berjalan, menyiapkan halaman...');
@@ -362,6 +396,7 @@ $('catForm').addEventListener('submit', async (e) => {
   });
   if (error) { alert('Gagal menyimpan: ' + error.message); return; }
   $('catForm').reset();
+  closeSheet();
   await loadData();
 });
 
@@ -379,6 +414,7 @@ $('matForm').addEventListener('submit', async (e) => {
   });
   if (error) { alert('Gagal menyimpan: ' + error.message); return; }
   $('matForm').reset();
+  closeSheet();
   await loadData();
 });
 
