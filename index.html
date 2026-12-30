@@ -1,280 +1,239 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0F1B2D">
 <title>Waypoint</title>
 <style>
+:root{--bg:#f3f5f4;--card:#fff;--ink:#17211d;--mute:#66736d;--line:#dbe2de;--acc:#0f6b4f;--bad:#a93226}
 *{box-sizing:border-box}
-body{margin:0;background:#0F1B2D;color:#F5EFE0;font:16px/1.5 system-ui,sans-serif}
-.wrap{max-width:520px;margin:auto;padding:16px 16px 60px}
-.card{background:#1A2B45;border:1px solid #2B4063;border-radius:14px;padding:14px;margin-bottom:12px}
-h1{font-size:22px;margin:0 0 12px}h2{font-size:15px;margin:0 0 8px;color:#D4A64A}
-input,button{font:inherit;color:#F5EFE0;background:#13233A;border:1px solid #2B4063;border-radius:10px;padding:10px 12px;width:100%;margin-bottom:8px}
-input{color-scheme:dark;min-width:0}
-input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-height:46px}
-.row .x{flex:none;margin-bottom:8px;padding:10px 12px}
-button.primary{background:#D4A64A;color:#0F1B2D;font-weight:600;border:0}
-.big{font-size:32px;font-weight:700}.meta{color:#8FA3BF;font-size:14px}
-.bar{height:8px;background:#13233A;border-radius:8px;overflow:hidden;margin:8px 0}
-.bar i{display:block;height:100%;background:#D4A64A}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.row button{width:auto;margin:0}
-.line{padding:8px 0;border-top:1px solid #2B4063}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal button{padding:8px 0;margin:0}
-.cal .off{background:#7A3535}.cal .done{border-color:#D4A64A}.cal .sel{outline:2px solid #F5EFE0}
-a{color:#D4A64A}.hidden{display:none}
-#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:488px;margin:auto;padding:12px;background:#F5EFE0;color:#0F1B2D;border-radius:10px;font-weight:600;z-index:9}
-#msg:empty{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px}
+h2{font-size:15px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+input,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;margin-top:10px}
+button.sec{background:#fff;color:var(--acc)}
+button:disabled{opacity:.5}
+.big{font-size:32px;font-weight:700}
+.mute{color:var(--mute);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.row button{width:auto;margin:0;padding:6px 10px;background:#fff;color:var(--bad);border-color:var(--line)}
+.buyer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+progress{width:100%;height:10px;accent-color:var(--acc)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal button{margin:0;padding:8px 0;background:#fff;color:var(--ink);border-color:var(--line);font-weight:400}
+.cal button.off{background:var(--bad);border-color:var(--bad);color:#fff}
+.cal button.today{outline:2px solid var(--acc)}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;background:var(--ink);color:#fff;padding:12px;border-radius:10px;display:none}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main>
 <h1>Waypoint</h1>
-<p id="msg" class="meta">Memuat...</p>
 
-<form id="login" class="card hidden">
-  <input id="email" type="email" placeholder="Email" required>
-  <input id="pass" type="password" placeholder="Kata sandi" required>
-  <button class="primary">Masuk</button>
+<form id="login" class="card" hidden>
+  <h2>Masuk</h2>
+  <label for="email">Email</label><input id="email" type="email" required>
+  <label for="pass">Kata sandi</label><input id="pass" type="password" required minlength="6">
+  <button>Masuk</button>
 </form>
 
-<div id="app" class="hidden">
-  <input id="month" type="month">
-  <div class="card">
-    <div class="meta" id="perLabel"></div>
-    <div class="big" id="per"></div>
-    <div class="bar"><i id="bar"></i></div>
-    <div class="meta" id="info"></div>
-  </div>
+<div id="app" hidden>
+  <section class="card">
+    <div class="mute">Target hari ini</div>
+    <div class="big" id="daily">-</div>
+    <div class="mute" id="dailyNote"></div>
+  </section>
 
-  <div class="card">
-    <h2>Isian harian</h2>
-    <input id="date" type="date">
-    <input id="total" inputmode="numeric" placeholder="Total penjualan (Rp)">
-    <div id="newBuyers"></div>
-    <button id="addBuyer" type="button">+ Pembeli</button>
-    <button id="save" class="primary">Simpan</button>
-    <button id="offBtn" type="button"></button>
-    <div id="buyers"></div>
-  </div>
-
-  <div class="card">
-    <h2>Kalender (merah = libur, garis emas = terisi)</h2>
-    <div class="cal" id="cal"></div>
-  </div>
-
-  <div class="card">
-    <h2>Target bulan ini (Rp)</h2>
+  <section class="card">
+    <h2 id="monthTitle"></h2>
+    <progress id="bar" max="100" value="0"></progress>
+    <div class="mute" id="summary"></div>
+    <label for="target">Target bulanan (Rp)</label>
     <input id="target" inputmode="numeric">
-    <button id="saveTarget">Simpan target</button>
-  </div>
-  <button id="logout">Keluar</button>
-</div>
-</div>
+  </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <form class="card" id="entry">
+    <h2>Isian harian</h2>
+    <label for="date">Tanggal</label><input id="date" type="date" required>
+    <label for="total">Total penjualan (Rp)</label><input id="total" inputmode="numeric" placeholder="0">
+    <label>Pembeli baru</label>
+    <div id="buyers"></div>
+    <button type="button" class="sec" id="addBuyer">+ Tambah pembeli</button>
+    <button id="save">Simpan</button>
+    <div id="saved"></div>
+  </form>
+
+  <section class="card">
+    <h2>Tandai libur</h2>
+    <div class="cal" id="cal"></div>
+    <div class="mute" id="offNote"></div>
+  </section>
+
+  <button class="sec" id="logout">Keluar</button>
+</div>
+<div id="msg" role="status"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const URL_ = 'https://ebdyorzoyzayqlbkkxhb.supabase.co';
+const KEY = 'sb_publishable_T39MMstlq1W7CqHxkWq13Q__VNDNioE';  // publishable key, aman di browser
+const QUOTA = 4;         // jatah libur per bulan
+
 const $ = id => document.getElementById(id);
-const pad = n => String(n).padStart(2, '0');
-const now = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
-const rp = n => 'Rp' + Math.ceil(n).toLocaleString('id-ID');
-const num = s => Number(String(s).replace(/\D/g, ''));
-const say = t => $('msg').textContent = t;
-window.onerror = m => say('Error: ' + m);
-let db, user, sales = {}, off = new Set(), buyers = [];
+const store = {
+  get(k){ try { return localStorage.getItem(k) } catch { return null } },
+  set(k,v){ try { localStorage.setItem(k,v) } catch {} }
+};
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const num = s => Number(String(s).replace(/\D/g,'')) || 0;
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+let db, sales = [], off = [], target = num(store.get('wp_target')) || 100000000;
 
-function ok(r) { if (r.error) throw r.error; return r.data; }
+function toast(t){ const m=$('msg'); m.textContent=t; m.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>m.style.display='none',4000) }
+function ok(r){ if(r.error) throw r.error; return r.data }
+async function run(fn){ try { await fn() } catch(e){ toast('Gagal: ' + e.message) } }
 
-// Tambah baris; kalau tabel tidak mengisi user_id otomatis, isi manual
-async function insert(table, rows) {
-  let r = await db.from(table).insert(rows);
-  if (r.error && /user_id|row-level/.test(r.error.message))
-    r = await db.from(table).insert(rows.map(x => ({ ...x, user_id: user.id })));
-  ok(r);
+function show(which){ for(const id of ['login','app']) $(id).hidden = id!==which }
+
+function monthInfo(){
+  const now = new Date(), y=now.getFullYear(), m=now.getMonth();
+  return { now, y, m, today: iso(now), first: iso(new Date(y,m,1)), last: iso(new Date(y,m+1,0)), days: new Date(y,m+1,0).getDate() };
 }
 
-async function run(fn) {
-  const btns = document.querySelectorAll('button');
-  btns.forEach(b => b.disabled = true);
-  say('Memproses...');
-  try { await fn(); say(''); }
-  catch (e) { say('Gagal: ' + e.message); }
-  btns.forEach(b => b.disabled = false);
-}
-
-function range() {
-  const [y, m] = $('month').value.split('-').map(Number);
-  const len = new Date(y, m, 0).getDate();
-  return { y, m, len, first: `${$('month').value}-01`, last: `${$('month').value}-${pad(len)}` };
-}
-
-function targetFor(month) {
-  const t = user.user_metadata.targets || {};
-  const k = Object.keys(t).filter(k => k <= month).sort().pop();
-  return k ? t[k] : 100000000;
-}
-
-async function load() {
-  const { first, last } = range();
-  const [s, o, b] = await Promise.all([
-    db.from('daily_sales').select('sold_on,total').gte('sold_on', first).lte('sold_on', last),
-    db.from('days_off').select('off_on').gte('off_on', first).lte('off_on', last),
-    db.from('buyers').select('*').gte('bought_on', first).lte('bought_on', last)
+async function load(){
+  const {first,last} = monthInfo();
+  const [s,o] = await Promise.all([
+    db.from('daily_sales').select('sold_on,total').gte('sold_on',first).lte('sold_on',last),
+    db.from('days_off').select('off_on').gte('off_on',first).lte('off_on',last)
   ]);
-  sales = Object.fromEntries(ok(s).map(r => [r.sold_on, Number(r.total)]));
-  off = new Set(ok(o).map(r => r.off_on));
-  buyers = ok(b);
-  $('target').value = targetFor($('month').value).toLocaleString('id-ID');
-  render();
+  sales = ok(s); off = ok(o).map(r=>r.off_on);
+  render(); await loadDay();
 }
 
-function render() {
-  const { y, m, len, first, last } = range();
-  const today = now(), target = targetFor($('month').value);
-  const sum = f => Object.entries(sales).filter(f).reduce((a, [, v]) => a + v, 0);
-  const total = sum(() => true), before = sum(([d]) => d < today);
-  const from = today > first ? today : first;
-  let days = 0;
-  for (let d = 1; d <= len; d++) {
-    const k = `${$('month').value}-${pad(d)}`;
-    if (k >= from && !off.has(k)) days++;
+function render(){
+  const {now,y,m,today,days} = monthInfo();
+  const total = sales.reduce((a,r)=>a+Number(r.total),0);
+  const before = sales.filter(r=>r.sold_on<today).reduce((a,r)=>a+Number(r.total),0);
+  const todaySales = total - before - sales.filter(r=>r.sold_on>today).reduce((a,r)=>a+Number(r.total),0);
+  const offAhead = off.filter(d=>d>=today).length;
+  const unplanned = Math.max(0, QUOTA - off.length);   // libur yang belum ditandai
+  const workLeft = Math.max(1, days - now.getDate() + 1 - offAhead - unplanned);
+  const daily = Math.max(0, target - before) / workLeft;
+
+  if(off.includes(today)){
+    $('daily').textContent = 'Libur';
+    $('dailyNote').textContent = 'Tidak ada target hari ini.';
+  } else {
+    $('daily').textContent = rp(daily);
+    $('dailyNote').textContent = `Sisa ${workLeft} hari kerja. Terjual hari ini ${rp(todaySales)}, ` +
+      (todaySales>=daily ? 'target tercapai.' : `kurang ${rp(daily-todaySales)}.`);
   }
-  // Libur yang belum dijadwalkan (jatah 4) ikut dikurangi
-  days = Math.max(days - Math.max(4 - off.size, 0), 0);
-  const rest = Math.max(target - total, 0);
-  const isNow = today >= first && today <= last;
-  $('perLabel').textContent = isNow && off.has(today) ? 'Hari ini libur. Target per hari kerja berikutnya' : isNow ? 'Target hari ini' : 'Target per hari kerja';
-  $('per').textContent = !rest ? 'Tercapai 🎉' : days ? rp((target - before) / days) : 'Hari habis';
-  $('bar').style.width = Math.min(total / target * 100 || 0, 100) + '%';
-  $('info').textContent = `Terjual ${rp(total)} dari ${rp(target)}. Sisa ${rp(rest)}, ${days} hari kerja lagi. Libur ditandai ${off.size}/4.` + (isNow && today in sales ? ` Hari ini: ${rp(sales[today])}.` : '');
+  $('monthTitle').textContent = now.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  $('bar').value = Math.min(100, total/target*100);
+  $('summary').textContent = `Terjual ${rp(total)} dari ${rp(target)}. Sisa ${rp(Math.max(0,target-total))}.`;
+  $('target').value = target.toLocaleString('id-ID');
 
-  const cal = $('cal');
-  cal.innerHTML = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(h => `<div class="meta">${h}</div>`).join('') +
-    '<span></span>'.repeat(new Date(y, m - 1, 1).getDay());
-  for (let d = 1; d <= len; d++) {
-    const k = `${$('month').value}-${pad(d)}`, el = document.createElement('button');
-    el.textContent = d;
-    el.className = [off.has(k) && 'off', k in sales && 'done', k === $('date').value && 'sel'].filter(Boolean).join(' ');
-    el.onclick = () => { $('date').value = k; render(); $('date').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-    cal.append(el);
+  const cal = $('cal'); cal.textContent='';
+  for(const n of ['Min','Sen','Sel','Rab','Kam','Jum','Sab']){ const e=document.createElement('div'); e.className='mute'; e.textContent=n; cal.append(e) }
+  for(let i=0;i<new Date(y,m,1).getDay();i++) cal.append(document.createElement('div'));
+  for(let d=1;d<=days;d++){
+    const date = iso(new Date(y,m,d)), b=document.createElement('button');
+    b.type='button'; b.textContent=d;
+    b.className = (off.includes(date)?'off ':'') + (date===today?'today':'');
+    b.onclick = () => toggleOff(date,b);
+    cal.append(b);
   }
-  showDay();
+  $('offNote').textContent = `${off.length} dari ${QUOTA} libur ditandai.`;
 }
 
-function showDay() {
-  const k = $('date').value;
-  $('total').value = k in sales ? sales[k].toLocaleString('id-ID') : '';
-  $('offBtn').textContent = off.has(k) ? 'Batalkan libur' : 'Tandai libur';
-  const box = $('buyers');
-  box.textContent = '';
-  buyers.filter(b => b.bought_on === k).forEach(b => {
-    const line = document.createElement('div');
-    line.className = 'row line';
-    const info = document.createElement('span'), a = document.createElement('a'), del = document.createElement('button');
-    info.textContent = b.name + ' · ';
-    a.textContent = b.phone;
-    a.href = 'https://wa.me/' + String(b.phone).replace(/\D/g, '').replace(/^0/, '62');
-    info.append(a);
-    del.textContent = 'Hapus';
-    del.onclick = () => confirm('Hapus pembeli ini?') && run(async () => {
-      ok(await db.from('buyers').delete().match({ bought_on: b.bought_on, name: b.name, phone: b.phone }));
-      await load();
-    });
-    line.append(info, del);
-    box.append(line);
-  });
+function toggleOff(date,btn){
+  if(!off.includes(date) && off.length>=QUOTA) return toast(`Jatah libur ${QUOTA}x sudah penuh.`);
+  btn.disabled = true;
+  run(async()=>{
+    ok(off.includes(date) ? await db.from('days_off').delete().eq('off_on',date)
+                          : await db.from('days_off').insert({off_on:date}));
+    await load();
+  }).finally(()=>btn.disabled=false);
 }
 
-function buyerRow() {
-  const d = document.createElement('div');
-  d.className = 'row';
-  d.innerHTML = '<input placeholder="Nama pembeli"><input type="tel" placeholder="No HP"><button type="button" class="x" aria-label="Hapus baris">✕</button>';
-  d.querySelector('.x').onclick = () => d.remove();
-  $('newBuyers').append(d);
-}
-
-$('addBuyer').onclick = buyerRow;
-// Titik ribuan otomatis saat mengetik nominal
-['total', 'target'].forEach(id => $(id).addEventListener('input', e => {
-  const n = num(e.target.value);
-  e.target.value = n ? n.toLocaleString('id-ID') : '';
-}));
-$('date').onchange = () => run(async () => {
-  if (!$('date').value) $('date').value = now();
-  $('month').value = $('date').value.slice(0, 7);
-  await load();
-});
-$('month').onchange = () => run(async () => {
-  if (!$('month').value) $('month').value = now().slice(0, 7);
-  const m = $('month').value;
-  $('date').value = now().startsWith(m) ? now() : m + '-01';
-  await load();
-});
-
-$('save').onclick = () => run(async () => {
-  const k = $('date').value;
-  const rows = [...$('newBuyers').children].map(r => {
-    const [n, p] = r.querySelectorAll('input');
-    return { bought_on: k, name: n.value.trim(), phone: p.value.trim() };
-  }).filter(r => r.name || r.phone);
-  if (rows.some(r => !r.name || !r.phone)) throw new Error('nama dan no HP harus diisi keduanya');
-  if (!$('total').value && !rows.length) throw new Error('isi total atau pembeli dulu');
-  if ($('total').value) {
-    const total = num($('total').value);
-    const found = ok(await db.from('daily_sales').update({ total }).eq('sold_on', k).select());
-    if (!found.length) await insert('daily_sales', [{ sold_on: k, total }]);
+function addBuyer(){
+  const row=document.createElement('div'); row.className='buyer';
+  for(const [type,ph] of [['text','Nama'],['tel','No HP']]){
+    const i=document.createElement('input'); i.type=type; i.placeholder=ph; i.setAttribute('aria-label',ph); row.append(i);
   }
-  if (rows.length) await insert('buyers', rows);
-  $('newBuyers').textContent = '';
-  buyerRow();
-  await load();
-  alert('Tersimpan');
-});
+  $('buyers').append(row);
+}
 
-$('offBtn').onclick = () => run(async () => {
-  const k = $('date').value;
-  if (off.has(k)) ok(await db.from('days_off').delete().eq('off_on', k));
-  else await insert('days_off', [{ off_on: k }]);
-  await load();
-});
+let dayReq = 0;
+async function loadDay(){
+  const date=$('date').value, req=++dayReq;
+  $('total').value=''; $('saved').textContent='';
+  if(!date) return;
+  const [s,b] = await Promise.all([
+    db.from('daily_sales').select('total').eq('sold_on',date),
+    db.from('buyers').select('name,phone').eq('bought_on',date)
+  ]);
+  if(req!==dayReq) return;
+  const row = ok(s)[0];
+  if(row) $('total').value = Number(row.total).toLocaleString('id-ID');
+  for(const p of ok(b)){
+    const r=document.createElement('div'); r.className='row';
+    const t=document.createElement('span'); t.textContent=`${p.name} · ${p.phone}`;
+    const x=document.createElement('button'); x.type='button'; x.textContent='Hapus';
+    x.onclick=()=>{ if(confirm(`Hapus ${p.name}?`)) run(async()=>{
+      ok(await db.from('buyers').delete().match({bought_on:date,name:p.name,phone:p.phone})); await loadDay();
+    })};
+    r.append(t,x); $('saved').append(r);
+  }
+}
 
-$('saveTarget').onclick = () => run(async () => {
-  const value = num($('target').value);
-  if (!value) throw new Error('target belum diisi');
-  const targets = { ...user.user_metadata.targets, [$('month').value]: value };
-  user = ok(await db.auth.updateUser({ data: { targets } })).user;
-  await load();
-});
+$('entry').onsubmit = e => {
+  e.preventDefault();
+  const date=$('date').value;
+  const list=[...$('buyers').children].map(r=>{ const [n,p]=r.querySelectorAll('input'); return {bought_on:date,name:n.value.trim(),phone:p.value.trim()} })
+    .filter(b=>b.name||b.phone);
+  if(list.some(b=>!b.name||!b.phone)) return toast('Lengkapi nama dan no HP pembeli.');
+  const raw=$('total').value.trim();
+  if(!raw && !list.length) return toast('Isi total penjualan atau pembeli.');
+  $('save').disabled=true;
+  run(async()=>{
+    if(raw){
+      const total=num(raw);
+      const found=ok(await db.from('daily_sales').select('sold_on').eq('sold_on',date));
+      ok(found.length ? await db.from('daily_sales').update({total}).eq('sold_on',date)
+                      : await db.from('daily_sales').insert({sold_on:date,total}));
+    }
+    if(list.length) ok(await db.from('buyers').insert(list));
+    $('buyers').textContent=''; addBuyer();
+    await load(); toast('Tersimpan.');
+  }).finally(()=>$('save').disabled=false);
+};
 
-async function start(u) {
-  user = u;
-  $('login').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  $('date').value = now();
-  $('month').value = now().slice(0, 7);
-  buyerRow();
+for(const id of ['total','target']) $(id).oninput = e => { const v=num(e.target.value); e.target.value = e.target.value ? v.toLocaleString('id-ID') : '' };
+$('target').onchange = e => { target = num(e.target.value) || 100000000; store.set('wp_target',target); render() };
+$('date').onchange = () => run(loadDay);
+$('addBuyer').onclick = addBuyer;
+
+async function start(){
+  db = supabase.createClient(URL_, KEY);
+  const {data} = await db.auth.getSession();
+  if(!data.session) return show('login');
+  show('app');
+  $('date').value = monthInfo().today;
+  if(!$('buyers').children.length) addBuyer();
   await run(load);
 }
-
-$('login').onsubmit = e => {
-  e.preventDefault();
-  run(async () => {
-    const data = ok(await db.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value }));
-    await start(data.user);
-  });
-};
-$('logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
-
-run(async () => {
-  if (!window.supabase) throw new Error('library tidak termuat, cek internet lalu muat ulang');
-  db = supabase.createClient('https://ebdyorzoyzayqlbkkxhb.supabase.co', 'sb_publishable_T39MMstlq1W7CqHxkWq13Q__VNDNioE');
-  const { session } = ok(await db.auth.getSession());
-  if (session) await start(session.user);
-  else $('login').classList.remove('hidden');
-});
+const cred = () => ({email:$('email').value, password:$('pass').value});
+$('login').onsubmit = e => { e.preventDefault(); run(async()=>{ ok(await db.auth.signInWithPassword(cred())); await start() }) };
+$('logout').onclick = () => run(async()=>{ await db.auth.signOut(); location.reload() });
+run(start);
 </script>
 </body>
 </html>
