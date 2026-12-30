@@ -26,6 +26,8 @@ button.primary{background:#D4A64A;color:#0F1B2D;font-weight:600;border:0}
 .cal button{padding:8px 0;margin:0}
 .cal .off{background:#7A3535}.cal .done{border-color:#D4A64A}.cal .sel{outline:2px solid #F5EFE0}
 a{color:#D4A64A}.hidden{display:none}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:488px;margin:auto;padding:12px;background:#F5EFE0;color:#0F1B2D;border-radius:10px;font-weight:600;z-index:9}
+#msg:empty{display:none}
 </style>
 </head>
 <body>
@@ -81,6 +83,7 @@ const now = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.get
 const rp = n => 'Rp' + Math.ceil(n).toLocaleString('id-ID');
 const num = s => Number(String(s).replace(/\D/g, ''));
 const say = t => $('msg').textContent = t;
+window.onerror = m => say('Error: ' + m);
 let db, user, sales = {}, off = new Set(), buyers = [];
 
 function ok(r) { if (r.error) throw r.error; return r.data; }
