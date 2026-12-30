@@ -5,29 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Waypoint</title>
 <style>
-:root{--bg:#f3f5f4;--card:#fff;--ink:#17211d;--mute:#66736d;--line:#dbe2de;--acc:#0f6b4f;--bad:#a93226}
+:root{--ink:#1d1613;--mute:#7d726c;--soft:#f1eeec;--brown:#6b4235;--brown2:#976a5b;--green:#5f9e6e;--sand:#d3ae7c;--orange:#e89b45}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:480px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:4px 0 12px}
-h2{font-size:15px;margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
-input,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
-button{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;margin-top:10px}
-button.sec{background:#fff;color:var(--acc)}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;min-height:100vh;background:#fff;position:relative;overflow:hidden;padding:20px 18px 110px}
+main:before,main:after{content:"";position:absolute;top:-70px;border-radius:45% 55% 40% 60%;pointer-events:none}
+main:before{right:-30px;width:190px;height:150px;background:var(--green)}
+main:after{right:-60px;width:130px;height:125px;background:var(--brown2)}
+h1{font-size:34px;font-weight:800;letter-spacing:-1px;margin:6px 0 20px}
+h2{font-size:17px;font-weight:800;margin:22px 0 10px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 5px}
+input,button{font:inherit;width:100%;padding:13px 16px;border-radius:16px;border:2px solid transparent;background:var(--soft);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--brown)}
+button{background:var(--brown);color:#fff;font-weight:700;margin-top:12px;border-radius:999px}
+button.sec{background:var(--soft);color:var(--ink)}
 button:disabled{opacity:.5}
-.big{font-size:32px;font-weight:700}
+.hero{position:relative;z-index:1;background:var(--brown);color:#fff;border-radius:26px;padding:20px}
+.hero .big{font-size:36px;font-weight:800;margin:4px 0}
+.hero .mute{color:#f0ddd5}
 .mute{color:var(--mute);font-size:13px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
-.row button{width:auto;margin:0;padding:6px 10px;background:#fff;color:var(--bad);border-color:var(--line)}
-.buyer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-progress{width:100%;height:10px;accent-color:var(--acc)}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.cal button{margin:0;padding:8px 0;background:#fff;color:var(--ink);border-color:var(--line);font-weight:400}
-.cal button.off{background:var(--bad);border-color:var(--bad);color:#fff}
-.cal button.today{outline:2px solid var(--acc)}
-#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;background:var(--ink);color:#fff;padding:12px;border-radius:10px;display:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{border-radius:22px;padding:16px;color:#fff;min-height:110px;display:flex;flex-direction:column;justify-content:space-between}
+.tile b{font-size:17px;overflow-wrap:anywhere}
+.g{background:var(--green)}.o{background:var(--orange);color:var(--ink)}
+progress{width:100%;height:14px;accent-color:var(--green)}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0}
+.row:before{content:attr(data-i);flex:none;width:44px;height:44px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:800}
+.row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.row button{width:auto;margin:0;padding:6px 14px;font-size:13px;background:var(--soft);color:#a93226}
+.buyer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-bottom:10px}
+.cal button{margin:0;padding:10px 0;border-radius:50%;background:var(--soft);color:var(--ink);font-weight:500}
+.cal button.off{background:var(--brown);color:#fff}
+.cal button.today{border-color:var(--green)}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;background:#fff;padding:6px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0000000f;z-index:2}
+nav button{margin:0;background:none;color:var(--mute);font-size:12px;padding:8px 0;font-weight:600}
+nav button span{display:block;font-size:20px;line-height:1.3}
+nav button[aria-current=page]{color:var(--ink);background:var(--soft)}
+#msg{position:fixed;left:16px;right:16px;bottom:90px;max-width:448px;margin:auto;background:var(--ink);color:#fff;padding:13px 16px;border-radius:16px;display:none;z-index:3}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -35,7 +50,7 @@ progress{width:100%;height:10px;accent-color:var(--acc)}
 <main>
 <h1>Waypoint</h1>
 
-<form id="login" class="card" hidden>
+<form id="login" hidden>
   <h2>Masuk</h2>
   <label for="email">Email</label><input id="email" type="email" required>
   <label for="pass">Kata sandi</label><input id="pass" type="password" required minlength="6">
@@ -43,21 +58,22 @@ progress{width:100%;height:10px;accent-color:var(--acc)}
 </form>
 
 <div id="app" hidden>
-  <section class="card">
-    <div class="mute">Target hari ini</div>
-    <div class="big" id="daily">-</div>
-    <div class="mute" id="dailyNote"></div>
-  </section>
-
-  <section class="card">
+  <div data-tab="home">
+    <section class="hero">
+      <div class="mute">Target hari ini</div>
+      <div class="big" id="daily">-</div>
+      <div class="mute" id="dailyNote"></div>
+    </section>
     <h2 id="monthTitle"></h2>
-    <progress id="bar" max="100" value="0"></progress>
+    <progress id="bar" max="100" value="0" aria-label="Capaian bulan ini"></progress>
     <div class="mute" id="summary"></div>
-    <label for="target">Target bulanan (Rp)</label>
-    <input id="target" inputmode="numeric">
-  </section>
+    <div class="tiles">
+      <div class="tile g">Terjual<b id="sold">-</b></div>
+      <div class="tile o">Sisa target<b id="left">-</b></div>
+    </div>
+  </div>
 
-  <form class="card" id="entry">
+  <form id="entry" data-tab="entry" hidden>
     <h2>Isian harian</h2>
     <label for="date">Tanggal</label><input id="date" type="date" required>
     <label for="total">Total penjualan (Rp)</label><input id="total" inputmode="numeric" placeholder="0">
@@ -65,16 +81,29 @@ progress{width:100%;height:10px;accent-color:var(--acc)}
     <div id="buyers"></div>
     <button type="button" class="sec" id="addBuyer">+ Tambah pembeli</button>
     <button id="save">Simpan</button>
+    <h2>Pembeli di tanggal ini</h2>
     <div id="saved"></div>
   </form>
 
-  <section class="card">
+  <div data-tab="off" hidden>
     <h2>Tandai libur</h2>
     <div class="cal" id="cal"></div>
     <div class="mute" id="offNote"></div>
-  </section>
+  </div>
 
-  <button class="sec" id="logout">Keluar</button>
+  <div data-tab="me" hidden>
+    <h2>Pengaturan</h2>
+    <label for="target">Target bulanan (Rp)</label>
+    <input id="target" inputmode="numeric">
+    <button class="sec" id="logout">Keluar</button>
+  </div>
+
+  <nav>
+    <button type="button" data-go="home" aria-current="page"><span>⌂</span>Beranda</button>
+    <button type="button" data-go="entry"><span>✎</span>Isi</button>
+    <button type="button" data-go="off"><span>▦</span>Libur</button>
+    <button type="button" data-go="me"><span>☺</span>Akun</button>
+  </nav>
 </div>
 <div id="msg" role="status"></div>
 </main>
@@ -123,7 +152,7 @@ function render(){
   const before = sales.filter(r=>r.sold_on<today).reduce((a,r)=>a+Number(r.total),0);
   const todaySales = total - before - sales.filter(r=>r.sold_on>today).reduce((a,r)=>a+Number(r.total),0);
   const offAhead = off.filter(d=>d>=today).length;
-  const unplanned = Math.max(0, QUOTA - off.length);   // libur yang belum ditandai
+  const unplanned = Math.max(0, Math.min(QUOTA - off.length, Math.round((days - now.getDate() + 1) * QUOTA / days)));   // perkiraan libur yang belum ditandai
   const workLeft = Math.max(1, days - now.getDate() + 1 - offAhead - unplanned);
   const daily = Math.max(0, target - before) / workLeft;
 
@@ -138,6 +167,8 @@ function render(){
   $('monthTitle').textContent = now.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   $('bar').value = Math.min(100, total/target*100);
   $('summary').textContent = `Terjual ${rp(total)} dari ${rp(target)}. Sisa ${rp(Math.max(0,target-total))}.`;
+  $('sold').textContent = rp(total);
+  $('left').textContent = rp(Math.max(0,target-total));
   $('target').value = target.toLocaleString('id-ID');
 
   const cal = $('cal'); cal.textContent='';
@@ -184,7 +215,7 @@ async function loadDay(){
   const row = ok(s)[0];
   if(row) $('total').value = Number(row.total).toLocaleString('id-ID');
   for(const p of ok(b)){
-    const r=document.createElement('div'); r.className='row';
+    const r=document.createElement('div'); r.className='row'; r.dataset.i=(p.name[0]||'?').toUpperCase();
     const t=document.createElement('span'); t.textContent=`${p.name} · ${p.phone}`;
     const x=document.createElement('button'); x.type='button'; x.textContent='Hapus';
     x.onclick=()=>{ if(confirm(`Hapus ${p.name}?`)) run(async()=>{
@@ -233,6 +264,11 @@ async function start(){
 const cred = () => ({email:$('email').value, password:$('pass').value});
 $('login').onsubmit = e => { e.preventDefault(); run(async()=>{ ok(await db.auth.signInWithPassword(cred())); await start() }) };
 $('logout').onclick = () => run(async()=>{ await db.auth.signOut(); location.reload() });
+for(const b of document.querySelectorAll('[data-go]')) b.onclick = () => {
+  for(const t of document.querySelectorAll('[data-tab]')) t.hidden = t.dataset.tab!==b.dataset.go;
+  for(const n of document.querySelectorAll('[data-go]')) n.toggleAttribute('aria-current', false);
+  b.setAttribute('aria-current','page'); scrollTo(0,0);
+};
 run(start);
 </script>
 </body>
