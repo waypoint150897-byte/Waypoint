@@ -67,7 +67,7 @@
 <body>
 <div class="wrap">
 
-  <div id="status">Memuat... (v7)</div>
+  <div id="status">Memuat... (v8)</div>
 
   <script>
     window.onerror = function (msg, src, line) {
@@ -279,9 +279,19 @@ async function init() {
     const res = await withTimeout(db.auth.getSession(), 10000, 'Cek sesi');
     session = res.data && res.data.session;
   } catch (err) {
-    setStatus('Gagal cek sesi: ' + err.message, true);
+    // Buang sesi lama yang macet, lalu muat ulang sekali saja
+    let sudahCoba = true;
+    try {
+      sudahCoba = sessionStorage.getItem('wp_retry') === '1';
+      localStorage.removeItem('sb-ebdyorzoyzayqlbkkxhb-auth-token');
+      sessionStorage.setItem('wp_retry', '1');
+    } catch (e) {}
+    if (!sudahCoba) { location.reload(); return; }
+    show('login');
+    $('loginErr').textContent = 'Sesi lama gagal dicek. Silakan masuk lagi.';
     return;
   }
+  try { sessionStorage.removeItem('wp_retry'); } catch (e) {}
 
   if (session) {
     show('app');
