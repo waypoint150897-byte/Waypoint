@@ -81,13 +81,28 @@ function save() {
   render();
 }
 
+// target per bulan; bulan yang belum diatur memakai angka dasar
+function goalFor(month) {
+  return (data.months && data.months[month]) || { target: data.target, days: data.days };
+}
+function setGoal(field) {
+  const month = $('month').value;
+  if (!month) return;
+  data.months = data.months || {};
+  data.months[month] = Object.assign({}, goalFor(month), { [field]: Number($(field).value) || 0 });
+  save();
+}
+
 function render() {
   const month = $('month').value;
   if (!month) return;
   const [y,m] = month.split('-').map(Number);
+  const goal = goalFor(month);
+  $('target').value = goal.target;
+  $('days').value = goal.days;
   const length = new Date(y, m, 0).getDate();
   let total = 0, worked = 0, free = 0, off = 0;
-  const avg = data.days ? data.target / data.days : 0;
+  const avg = goal.days ? goal.target / goal.days : 0;
   const rows = [];
   for (let d = 1; d <= length; d++) {
     const key = month+'-'+pad(d);
@@ -96,10 +111,10 @@ function render() {
     if (v !== 'libur') { total += v; worked++; } else off++;
     rows.push([d, v, total]);
   }
-  const rest = Math.max(data.target - total, 0);
-  const left = Math.min(Math.max(data.days - worked, 0), free);
+  const rest = Math.max(goal.target - total, 0);
+  const left = Math.min(Math.max(goal.days - worked, 0), free);
   $('per').textContent = !rest ? 'Target tercapai' : left ? rp(rest/left) : 'Hari habis';
-  const pct = data.target ? Math.floor(total/data.target*100) : 0;
+  const pct = goal.target ? Math.floor(total/goal.target*100) : 0;
   $('pct').textContent = pct + '%';
   $('ring').style.background = 'conic-gradient(#5C61F2 ' + Math.min(pct,100) + '%, #E8E9F5 0)';
   const top = Math.max(avg, ...rows.map(r => r[1] === 'libur' ? 0 : r[1]), 1);
@@ -116,7 +131,7 @@ function render() {
   $('info').textContent = 'Terjual ' + rp(total) + ' · Sisa ' + rp(rest) + ' · ' + left + ' hari kerja lagi';
   $('summary').textContent = '';
   addLine($('summary'), 'Total terjual', rp(total));
-  addLine($('summary'), 'Pencapaian', (data.target ? (Math.floor(total/data.target*1000)/10).toLocaleString('id-ID') : 0) + '% dari target');
+  addLine($('summary'), 'Pencapaian', (goal.target ? (Math.floor(total/goal.target*1000)/10).toLocaleString('id-ID') : 0) + '% dari target');
   addLine($('summary'), 'Hari diisi', worked + ' kerja, ' + off + ' libur');
   addLine($('summary'), 'Rata-rata per hari', worked ? rp(total/worked) : '-');
   addLine($('summary'), 'Rata-rata target', rp(avg));
@@ -162,13 +177,11 @@ $('add').onclick = () => {
 };
 $('off').onclick = () => put('libur');
 $('clear').onclick = () => { if (confirm('Hapus isian tanggal ini?')) put(null); };
-$('target').onchange = () => { data.target = Number($('target').value) || 0; save(); };
-$('days').onchange = () => { data.days = Number($('days').value) || 0; save(); };
+$('target').onchange = () => setGoal('target');
+$('days').onchange = () => setGoal('days');
 $('month').onchange = render;
 $('month').value = today.slice(0,7);
 $('date').value = today;
-$('target').value = data.target;
-$('days').value = data.days;
 render();
 </script>
 </body>
