@@ -3,450 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0F1B2D">
-<title>Waypoint</title>
+<title>Waypoint - Target Harian</title>
 <style>
-  :root { --bg:#0F1B2D; --card:#1A2B45; --deep:#13233A; --line:#2B4063; --text:#F5EFE0; --muted:#8FA3BF; --accent:#D4A64A; --on-accent:#0F1B2D; --danger:#FF8A80; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.55; }
-  .wrap { max-width:960px; margin:0 auto; padding:16px 16px 100px; }
-  h1 { font-size:22px; margin:0; font-weight:600; letter-spacing:0.2px; }
-  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
-  .brand { display:flex; align-items:center; gap:10px; }
-  .brand svg { width:34px; height:34px; }
-  input, select, textarea, button { font:inherit; color:var(--text); background:var(--deep); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%; }
-  input::placeholder, textarea::placeholder { color:var(--muted); }
-  input:focus, select:focus, textarea:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-  textarea { min-height:90px; resize:vertical; }
-  button { cursor:pointer; width:auto; }
-  button.primary { background:var(--accent); color:var(--on-accent); border:none; font-weight:600; }
-  button.danger { color:var(--danger); background:transparent; }
-  .row { display:flex; gap:8px; margin-bottom:10px; }
-  .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; }
-  .chip { white-space:nowrap; border-radius:20px; padding:6px 14px; background:var(--card); }
-  .chip.on { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
-  .card { background:var(--card); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:12px; padding:14px; margin-bottom:10px; }
-  details > summary { cursor:pointer; font-weight:600; list-style:none; }
-  details > summary::-webkit-details-marker { display:none; }
-  .meta { color:var(--muted); font-size:13px; margin-top:2px; font-weight:400; }
-  .label { color:var(--accent); font-size:13px; font-weight:600; margin-top:12px; }
-  .body { white-space:pre-wrap; }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
-  .hidden { display:none !important; }
-  .err { color:var(--danger); font-size:14px; min-height:20px; }
-  .empty { color:var(--muted); text-align:center; padding:24px 0; }
-  #status { color:var(--muted); padding:12px 0; word-break:break-word; }
-  #status.bad { color:var(--danger); }
-  .hero { margin:24px 0 8px; }
-  .hero svg { width:100%; height:auto; display:block; border-radius:12px; }
-  .hero h1 { font-size:30px; margin-top:14px; }
-  .hero p { color:var(--muted); margin:4px 0 0; }
-  #loginForm { margin-top:16px; }
-  .bento { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:12px; }
-  @media (min-width:700px) { .bento { grid-template-columns:repeat(4,1fr); } }
-  .tile { display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:130px; padding:16px; text-align:left; width:100%; background:var(--card); border:1px solid var(--line); border-radius:20px; }
-  .tile.big { grid-column:span 2; background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
-  .tile.big .meta { color:var(--on-accent); opacity:.75; }
-  .t-name { font-size:17px; font-weight:600; }
-  .t-count { font-size:13px; color:var(--accent); font-weight:600; }
-  .tile.big .t-count { color:var(--on-accent); }
-  .bento .card { margin:0; border-left:1px solid var(--line); border-radius:20px; padding:16px; }
-  .bento .card:nth-child(5n+1) { grid-column:span 2; }
-  .bento .card:has(details[open]) { grid-column:1 / -1; }
-  .bento .empty { grid-column:1 / -1; }
-
-  /* Tombol tambah mengambang + lembar form */
-  .fab { position:fixed; right:20px; bottom:calc(20px + env(safe-area-inset-bottom)); width:56px; height:56px; padding:0; border-radius:50%; background:var(--accent); color:var(--on-accent); border:none; font-size:32px; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(0,0,0,.45); z-index:20; }
-  .sheet-bg { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:30; }
-  .sheet { position:fixed; left:0; right:0; bottom:0; max-width:960px; margin:0 auto; max-height:88vh; overflow-y:auto; background:var(--card); border:1px solid var(--line); border-radius:20px 20px 0 0; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); z-index:31; }
-  .sheet-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
-  .sheet-tabs { display:flex; gap:8px; }
-  .sheet form { display:grid; gap:10px; }
+*{box-sizing:border-box}
+body{margin:0;background:#0F1B2D;color:#F5EFE0;font-family:-apple-system,sans-serif}
+.wrap{max-width:560px;margin:auto;padding:16px}
+input,button{font:inherit;color:#F5EFE0;background:#13233A;border:1px solid #2B4063;border-radius:10px;padding:10px 12px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.row input{flex:1;min-width:0}
+.gold{background:#D4A64A;color:#0F1B2D;border:0;font-weight:600}
+.bar{height:10px;background:#13233A;border-radius:9px;overflow:hidden}
+.bar div{height:100%;background:#D4A64A;width:0}
+.item{display:flex;gap:12px;align-items:center;background:#1A2B45;border-radius:12px;padding:12px;margin-top:10px}
+.item span{flex:1;word-break:break-word}
+.item input{width:22px;height:22px;accent-color:#D4A64A}
+.done span{text-decoration:line-through;opacity:.55}
+.muted{color:#8FA3BF;font-size:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
-
-  <div id="status">Memuat... (v8)</div>
-
-  <script>
-    window.onerror = function (msg, src, line) {
-      var s = document.getElementById('status');
-      if (s) {
-        s.textContent = 'Error: ' + msg + ' (baris ' + line + ')';
-        s.className = 'bad';
-      }
-    };
-  </script>
-
-  <!-- LOGIN -->
-  <div id="loginView" class="hidden">
-    <div class="hero">
-      <svg viewBox="0 0 340 90" role="img" aria-label="Puncak gunung dengan jalur menuju titik tujuan">
-        <rect width="340" height="90" fill="#13233A"/>
-        <polygon points="0,90 0,60 60,38 110,57 170,20 230,55 290,33 340,52 340,90" fill="#1A2B45"/>
-        <polygon points="0,90 0,72 80,55 140,69 200,48 260,67 340,57 340,90" fill="#0F1B2D"/>
-        <path d="M20 80 Q80 66 110 60 T170 20" stroke="#D4A64A" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>
-        <circle cx="170" cy="20" r="5" fill="#D4A64A"/>
-      </svg>
-      <h1>Waypoint</h1>
-      <p>Naik satu level, setiap hari.</p>
-    </div>
-    <form id="loginForm" class="panel" style="display:grid;gap:10px">
-      <input id="email" type="email" placeholder="Email" required autocomplete="username">
-      <input id="password" type="password" placeholder="Password" required autocomplete="current-password">
-      <button class="primary" type="submit">Masuk</button>
-      <div id="loginErr" class="err"></div>
-    </form>
+  <h1>Target Harian</h1>
+  <div class="row">
+    <button id="prev" aria-label="Hari sebelumnya">‹</button>
+    <input id="date" type="date">
+    <button id="next" aria-label="Hari berikutnya">›</button>
   </div>
-
-  <!-- APLIKASI -->
-  <div id="appView" class="hidden">
-    <header>
-      <div class="brand">
-        <svg viewBox="0 0 40 40" role="img" aria-label="Logo Waypoint">
-          <rect width="40" height="40" rx="10" fill="#1A2B45"/>
-          <polygon points="4,34 14,18 20,26 27,12 36,34" fill="#0F1B2D"/>
-          <path d="M8 33 Q16 28 20 24 T27 12" stroke="#D4A64A" stroke-width="1.5" stroke-dasharray="2 3" fill="none"/>
-          <circle cx="27" cy="12" r="3" fill="#D4A64A"/>
-        </svg>
-        <h1>Waypoint</h1>
-      </div>
-      <button id="logoutBtn">Keluar</button>
-    </header>
-
-    <div id="cats" class="chips"></div>
-
-    <div id="catGrid" class="bento"></div>
-
-    <div class="row">
-      <input id="search" placeholder="Cari materi...">
-      <select id="typeFilter" style="max-width:190px"></select>
-    </div>
-
-    <div id="catActions" class="row hidden">
-      <button id="delCatBtn" class="danger">Hapus kategori ini</button>
-    </div>
-
-    <div id="list" class="bento"></div>
-
-    <!-- Tombol tambah -->
-    <button id="fab" class="fab" aria-label="Tambah kategori atau materi">+</button>
-    <div id="sheetBg" class="sheet-bg hidden"></div>
-    <div id="sheet" class="sheet hidden">
-      <div class="sheet-head">
-        <div class="sheet-tabs">
-          <button id="tabCat" class="chip on" type="button">Kategori baru</button>
-          <button id="tabMat" class="chip" type="button">Materi baru</button>
-        </div>
-        <button id="sheetClose" type="button">Tutup</button>
-      </div>
-
-      <form id="catForm">
-        <input id="catName" placeholder="Nama kategori" required>
-        <input id="catDesc" placeholder="Deskripsi singkat (opsional)">
-        <button class="primary" type="submit">Simpan kategori</button>
-      </form>
-
-      <form id="matForm" class="hidden">
-        <select id="matCat" required></select>
-        <input id="matTitle" placeholder="Judul" required>
-        <select id="matType" required></select>
-        <textarea id="matContent" placeholder="Isi materi" required></textarea>
-        <textarea id="matWhy" placeholder="Alasan di balik konsep (opsional)"></textarea>
-        <textarea id="matHow" placeholder="Cara menerapkan (opsional)"></textarea>
-        <input id="matSource" placeholder="Sumber (opsional)">
-        <button class="primary" type="submit">Simpan materi</button>
-      </form>
-    </div>
-  </div>
-
+  <form id="form" class="row">
+    <input id="text" placeholder="Tulis target..." required>
+    <button class="gold">Tambah</button>
+  </form>
+  <p id="info" class="muted"></p>
+  <div class="bar"><div id="fill"></div></div>
+  <div id="list"></div>
 </div>
-
 <script>
-const SUPABASE_URL = 'https://ebdyorzoyzayqlbkkxhb.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_T39MMstlq1W7CqHxkWq13Q__VNDNioE';
+const $ = id => document.getElementById(id);
+const KEY = 'waypoint_target';
+const fmt = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+let data = {};
+try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 
-const $ = (id) => document.getElementById(id);
-
-function setStatus(text, bad) {
-  const s = $('status');
-  s.textContent = text;
-  s.className = bad ? 'bad' : '';
-}
-
-window.addEventListener('unhandledrejection', (e) =>
-  setStatus('Error: ' + ((e.reason && e.reason.message) || e.reason), true));
-
-let db = null;
-
-function withTimeout(promise, ms, label) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) =>
-      setTimeout(() => reject(new Error(label + ' terlalu lama (lebih dari ' + (ms / 1000) + ' detik)')), ms))
-  ]);
-}
-
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = src;
-    s.onload = resolve;
-    s.onerror = () => reject(new Error('gagal memuat ' + src));
-    document.head.appendChild(s);
-  });
-}
-
-async function loadSupabase() {
-  const urls = [
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
-    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/supabase.min.js'
-  ];
-  for (let i = 0; i < urls.length; i++) {
-    try {
-      setStatus('Memuat library, sumber ' + (i + 1) + ' dari ' + urls.length + '...');
-      await withTimeout(loadScript(urls[i]), 8000, 'Sumber ' + (i + 1));
-      if (window.supabase && window.supabase.createClient) return true;
-    } catch (e) { /* coba sumber berikutnya */ }
-  }
-  return false;
-}
-
-const TYPES = {
-  praktis: 'Pengetahuan praktis',
-  teori: 'Teori & konsep',
-  strategi: 'Strategi & teknik',
-  psikologi: 'Psikologi perilaku',
-  pengalaman: 'Pengalaman nyata',
-  analisis: 'Analisis kritis'
-};
-
-let categories = [];
-let materials = [];
-let activeCat = 'all';
-
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-}[c]));
-
-function show(view) {
-  $('status').textContent = '';
-  $('loginView').classList.toggle('hidden', view !== 'login');
-  $('appView').classList.toggle('hidden', view !== 'app');
-  if (view !== 'app') closeSheet();
-}
-
-/* Lembar tambah kategori / materi */
-function openSheet(which) {
-  const isMat = which === 'mat';
-  $('catForm').classList.toggle('hidden', isMat);
-  $('matForm').classList.toggle('hidden', !isMat);
-  $('tabCat').classList.toggle('on', !isMat);
-  $('tabMat').classList.toggle('on', isMat);
-  $('sheetBg').classList.remove('hidden');
-  $('sheet').classList.remove('hidden');
-}
-function closeSheet() {
-  $('sheetBg').classList.add('hidden');
-  $('sheet').classList.add('hidden');
-}
-$('fab').addEventListener('click', () => openSheet(categories.length ? 'mat' : 'cat'));
-$('tabCat').addEventListener('click', () => openSheet('cat'));
-$('tabMat').addEventListener('click', () => openSheet('mat'));
-$('sheetClose').addEventListener('click', closeSheet);
-$('sheetBg').addEventListener('click', closeSheet);
-
-async function init() {
-  setStatus('Kode berjalan, menyiapkan halaman...');
-
-  $('matType').innerHTML = Object.entries(TYPES)
-    .map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-  $('typeFilter').innerHTML = '<option value="all">Semua jenis</option>' +
-    Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-
-  const ok = await loadSupabase();
-  if (!ok) {
-    setStatus('Library Supabase gagal dimuat dari semua sumber. Coba ganti jaringan (Wi-Fi atau data seluler), lalu muat ulang.', true);
-    return;
-  }
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  setStatus('Mengecek sesi login...');
-  let session = null;
-  try {
-    const res = await withTimeout(db.auth.getSession(), 10000, 'Cek sesi');
-    session = res.data && res.data.session;
-  } catch (err) {
-    // Buang sesi lama yang macet, lalu muat ulang sekali saja
-    let sudahCoba = true;
-    try {
-      sudahCoba = sessionStorage.getItem('wp_retry') === '1';
-      localStorage.removeItem('sb-ebdyorzoyzayqlbkkxhb-auth-token');
-      sessionStorage.setItem('wp_retry', '1');
-    } catch (e) {}
-    if (!sudahCoba) { location.reload(); return; }
-    show('login');
-    $('loginErr').textContent = 'Sesi lama gagal dicek. Silakan masuk lagi.';
-    return;
-  }
-  try { sessionStorage.removeItem('wp_retry'); } catch (e) {}
-
-  if (session) {
-    show('app');
-    await loadData();
-  } else {
-    show('login');
-  }
-}
-
-$('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  $('loginErr').textContent = '';
-  if (!db) { $('loginErr').textContent = 'Library belum termuat.'; return; }
-  const { error } = await db.auth.signInWithPassword({
-    email: $('email').value.trim(),
-    password: $('password').value
-  });
-  if (error) {
-    $('loginErr').textContent = 'Gagal masuk: ' + error.message;
-    return;
-  }
-  show('app');
-  await loadData();
-});
-
-$('logoutBtn').addEventListener('click', async () => {
-  await db.auth.signOut();
-  show('login');
-});
-
-async function loadData() {
-  const [c, m] = await Promise.all([
-    db.from('categories').select('*').order('name'),
-    db.from('materials').select('*').order('created_at', { ascending: false })
-  ]);
-  if (c.error || m.error) {
-    alert('Gagal memuat data: ' + (c.error || m.error).message);
-    return;
-  }
-  categories = c.data;
-  materials = m.data;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { alert('Gagal menyimpan. Jangan pakai tab Private.'); }
   render();
 }
 
 function render() {
-  if (activeCat !== 'all' && !categories.find((c) => c.id === activeCat)) activeCat = 'all';
-
-  $('cats').innerHTML =
-    `<button class="chip ${activeCat === 'all' ? 'on' : ''}" data-c="all">Semua</button>` +
-    categories.map((c) =>
-      `<button class="chip ${activeCat === c.id ? 'on' : ''}" data-c="${c.id}">${esc(c.name)}</button>`
-    ).join('');
-
-  $('matCat').innerHTML = categories.length
-    ? categories.map((c) => `<option value="${c.id}" ${activeCat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')
-    : '<option value="">Buat kategori dulu</option>';
-
-  $('catActions').classList.toggle('hidden', activeCat === 'all');
-
-  $('catGrid').classList.toggle('hidden', activeCat !== 'all' || !categories.length);
-  $('catGrid').innerHTML = categories.map((c, i) => {
-    const n = materials.filter((m) => m.category_id === c.id).length;
-    return `<button class="tile ${i % 3 === 0 ? 'big' : ''}" data-c="${c.id}">
-      <div><div class="t-name">${esc(c.name)}</div><div class="meta">${esc(c.description || '')}</div></div>
-      <div class="t-count">${n} materi</div></button>`;
-  }).join('');
-
-  const q = $('search').value.trim().toLowerCase();
-  const type = $('typeFilter').value;
-  const catName = (id) => (categories.find((c) => c.id === id) || {}).name || '';
-
-  const list = materials.filter((m) =>
-    (activeCat === 'all' || m.category_id === activeCat) &&
-    (type === 'all' || m.type === type) &&
-    (!q || (m.title + ' ' + m.content).toLowerCase().includes(q))
-  );
-
-  $('list').innerHTML = list.length ? list.map((m) => `
-    <div class="card">
-      <details>
-        <summary>${esc(m.title)}
-          <div class="meta">${esc(catName(m.category_id))} · ${esc(TYPES[m.type] || m.type)}</div>
-        </summary>
-        <div class="label">Isi</div>
-        <div class="body">${esc(m.content)}</div>
-        ${m.why ? `<div class="label">Alasan di baliknya</div><div class="body">${esc(m.why)}</div>` : ''}
-        ${m.how_to_apply ? `<div class="label">Cara menerapkan</div><div class="body">${esc(m.how_to_apply)}</div>` : ''}
-        ${m.source ? `<div class="meta" style="margin-top:12px">Sumber: ${esc(m.source)}</div>` : ''}
-        <div style="margin-top:12px"><button class="danger" data-del="${m.id}">Hapus materi</button></div>
-      </details>
-    </div>`).join('')
-    : '<div class="empty">Belum ada materi.</div>';
+  const day = $('date').value;
+  const items = data[day] || [];
+  const done = items.filter(i => i.done).length;
+  $('info').textContent = items.length ? done + ' dari ' + items.length + ' target selesai' : 'Belum ada target di tanggal ini.';
+  $('fill').style.width = (items.length ? done / items.length * 100 : 0) + '%';
+  $('list').textContent = '';
+  items.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'item' + (item.done ? ' done' : '');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = item.done;
+    check.onchange = () => { item.done = check.checked; save(); };
+    const label = document.createElement('span');
+    label.textContent = item.text;
+    const del = document.createElement('button');
+    del.textContent = 'Hapus';
+    del.onclick = () => { if (confirm('Hapus target ini?')) { items.splice(i, 1); save(); } };
+    row.append(check, label, del);
+    $('list').append(row);
+  });
 }
 
-function pickCat(e) {
-  const b = e.target.closest('[data-c]');
-  if (!b) return;
-  activeCat = b.dataset.c;
+function move(n) {
+  const d = new Date(($('date').value || fmt(new Date())) + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  $('date').value = fmt(d);
   render();
 }
-$('cats').addEventListener('click', pickCat);
-$('catGrid').addEventListener('click', pickCat);
 
-$('search').addEventListener('input', render);
-$('typeFilter').addEventListener('change', render);
-
-$('catForm').addEventListener('submit', async (e) => {
+$('form').onsubmit = e => {
   e.preventDefault();
-  const { error } = await db.from('categories').insert({
-    name: $('catName').value.trim(),
-    description: $('catDesc').value.trim() || null
-  });
-  if (error) { alert('Gagal menyimpan: ' + error.message); return; }
-  $('catForm').reset();
-  closeSheet();
-  await loadData();
-});
-
-$('matForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!$('matCat').value) { alert('Buat kategori dulu.'); return; }
-  const { error } = await db.from('materials').insert({
-    category_id: $('matCat').value,
-    title: $('matTitle').value.trim(),
-    type: $('matType').value,
-    content: $('matContent').value.trim(),
-    why: $('matWhy').value.trim() || null,
-    how_to_apply: $('matHow').value.trim() || null,
-    source: $('matSource').value.trim() || null
-  });
-  if (error) { alert('Gagal menyimpan: ' + error.message); return; }
-  $('matForm').reset();
-  closeSheet();
-  await loadData();
-});
-
-$('list').addEventListener('click', async (e) => {
-  const id = e.target.dataset.del;
-  if (!id) return;
-  if (!confirm('Hapus materi ini?')) return;
-  const { error } = await db.from('materials').delete().eq('id', id);
-  if (error) { alert('Gagal menghapus: ' + error.message); return; }
-  await loadData();
-});
-
-$('delCatBtn').addEventListener('click', async () => {
-  if (activeCat === 'all') return;
-  if (!confirm('Hapus kategori ini beserta semua materi di dalamnya?')) return;
-  const { error } = await db.from('categories').delete().eq('id', activeCat);
-  if (error) { alert('Gagal menghapus: ' + error.message); return; }
-  activeCat = 'all';
-  await loadData();
-});
-
-init();
+  const text = $('text').value.trim();
+  const day = $('date').value;
+  if (!text || !day) return;
+  (data[day] = data[day] || []).push({ text, done: false });
+  $('text').value = '';
+  save();
+};
+$('prev').onclick = () => move(-1);
+$('next').onclick = () => move(1);
+$('date').onchange = render;
+$('date').value = fmt(new Date());
+render();
 </script>
 </body>
 </html>
