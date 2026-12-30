@@ -3,46 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waypoint - Target Harian</title>
+<title>Waypoint - Target Jualan</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0F1B2D;color:#F5EFE0;font-family:-apple-system,sans-serif}
 .wrap{max-width:560px;margin:auto;padding:16px}
-input,button{font:inherit;color:#F5EFE0;background:#13233A;border:1px solid #2B4063;border-radius:10px;padding:10px 12px}
-.row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
-.row input{flex:1;min-width:0}
+input,button{font:inherit;color:#F5EFE0;background:#13233A;border:1px solid #2B4063;border-radius:10px;padding:10px 12px;width:100%;min-width:0}
 .gold{background:#D4A64A;color:#0F1B2D;border:0;font-weight:600}
-.bar{height:10px;background:#13233A;border-radius:9px;overflow:hidden}
-.bar div{height:100%;background:#D4A64A;width:0}
-.item{display:flex;gap:12px;align-items:center;background:#1A2B45;border-radius:12px;padding:12px;margin-top:10px}
-.item span{flex:1;word-break:break-word}
-.item input{width:22px;height:22px;accent-color:#D4A64A}
-.done span{text-decoration:line-through;opacity:.55}
+.card{background:#1A2B45;border-radius:14px;padding:14px;margin-bottom:12px}
+.big{font-size:30px;font-weight:700;color:#D4A64A}
+.row{display:flex;gap:8px;margin-top:8px}
+.bar{height:10px;background:#13233A;border-radius:9px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;background:#D4A64A}
+.line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #2B4063}
 .muted{color:#8FA3BF;font-size:14px}
+label{display:block;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Target Harian</h1>
-  <div class="row">
-    <button id="prev" aria-label="Hari sebelumnya">‹</button>
-    <input id="date" type="date">
-    <button id="next" aria-label="Hari berikutnya">›</button>
+  <h1>Target Jualan</h1>
+  <div class="card">
+    <label class="muted">Bulan<input id="month" type="month"></label>
+    <div class="row">
+      <label class="muted">Target (Rp)<input id="target" type="number" inputmode="numeric"></label>
+      <label class="muted">Hari kerja<input id="days" type="number" inputmode="numeric"></label>
+    </div>
   </div>
-  <form id="form" class="row">
-    <input id="text" placeholder="Tulis target..." required>
-    <button class="gold">Tambah</button>
-  </form>
-  <p id="info" class="muted"></p>
-  <div class="bar"><div id="fill"></div></div>
+  <div class="card">
+    <div class="muted">Harus terjual per hari kerja</div>
+    <div id="per" class="big"></div>
+    <div class="bar"><div id="fill"></div></div>
+    <div id="info" class="muted"></div>
+  </div>
+  <div class="card">
+    <label class="muted">Tanggal<input id="date" type="date"></label>
+    <label class="muted">Penjualan hari itu (Rp)<input id="sale" type="number" inputmode="numeric" min="0" placeholder="contoh: 4000000"></label>
+    <div class="row">
+      <button id="add" class="gold">Simpan</button>
+      <button id="off">Libur</button>
+      <button id="clear">Hapus</button>
+    </div>
+  </div>
   <div id="list"></div>
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const KEY = 'waypoint_target';
-const fmt = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-let data = {};
-try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const KEY = 'waypoint_jualan';
+const pad = n => String(n).padStart(2,'0');
+const now = new Date();
+const today = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+const rp = n => 'Rp' + Math.ceil(n).toLocaleString('id-ID');
+let data = { target:100000000, days:26, log:{} };
+try { data = Object.assign(data, JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(data)); }
@@ -51,49 +64,60 @@ function save() {
 }
 
 function render() {
-  const day = $('date').value;
-  const items = data[day] || [];
-  const done = items.filter(i => i.done).length;
-  $('info').textContent = items.length ? done + ' dari ' + items.length + ' target selesai' : 'Belum ada target di tanggal ini.';
-  $('fill').style.width = (items.length ? done / items.length * 100 : 0) + '%';
+  const month = $('month').value;
+  if (!month) return;
+  const [y,m] = month.split('-').map(Number);
+  const length = new Date(y, m, 0).getDate();
+  let total = 0, worked = 0, free = 0;
+  const rows = [];
+  for (let d = 1; d <= length; d++) {
+    const key = month+'-'+pad(d);
+    const v = data.log[key];
+    if (v === undefined) { if (key >= today) free++; continue; }
+    if (v !== 'libur') { total += v; worked++; }
+    rows.push([d, v, total]);
+  }
+  const rest = Math.max(data.target - total, 0);
+  const left = Math.min(Math.max(data.days - worked, 0), free);
+  $('per').textContent = !rest ? 'Target tercapai' : left ? rp(rest/left) : 'Hari habis';
+  $('fill').style.width = Math.min(data.target ? total/data.target*100 : 0, 100) + '%';
+  $('info').textContent = 'Terjual ' + rp(total) + ' · Sisa ' + rp(rest) + ' · ' + left + ' hari kerja lagi';
   $('list').textContent = '';
-  items.forEach((item, i) => {
-    const row = document.createElement('div');
-    row.className = 'item' + (item.done ? ' done' : '');
-    const check = document.createElement('input');
-    check.type = 'checkbox';
-    check.checked = item.done;
-    check.onchange = () => { item.done = check.checked; save(); };
-    const label = document.createElement('span');
-    label.textContent = item.text;
-    const del = document.createElement('button');
-    del.textContent = 'Hapus';
-    del.onclick = () => { if (confirm('Hapus target ini?')) { items.splice(i, 1); save(); } };
-    row.append(check, label, del);
-    $('list').append(row);
+  rows.reverse().forEach(([d, v, sum]) => {
+    const line = document.createElement('div');
+    line.className = 'line';
+    const a = document.createElement('span');
+    a.textContent = 'Tgl ' + d + ': ' + (v === 'libur' ? 'Libur' : rp(v));
+    const b = document.createElement('span');
+    b.className = 'muted';
+    b.textContent = 'total ' + rp(sum);
+    line.append(a, b);
+    $('list').append(line);
   });
 }
 
-function move(n) {
-  const d = new Date(($('date').value || fmt(new Date())) + 'T12:00:00');
-  d.setDate(d.getDate() + n);
-  $('date').value = fmt(d);
-  render();
-}
-
-$('form').onsubmit = e => {
-  e.preventDefault();
-  const text = $('text').value.trim();
-  const day = $('date').value;
-  if (!text || !day) return;
-  (data[day] = data[day] || []).push({ text, done: false });
-  $('text').value = '';
+function put(value) {
+  const key = $('date').value;
+  if (!key) return;
+  if (value === null) delete data.log[key]; else data.log[key] = value;
+  $('month').value = key.slice(0,7);
+  $('sale').value = '';
   save();
+}
+$('add').onclick = () => {
+  const v = $('sale').value;
+  if (v === '' || Number(v) < 0) { alert('Isi angka penjualan dulu.'); return; }
+  put(Number(v));
 };
-$('prev').onclick = () => move(-1);
-$('next').onclick = () => move(1);
-$('date').onchange = render;
-$('date').value = fmt(new Date());
+$('off').onclick = () => put('libur');
+$('clear').onclick = () => { if (confirm('Hapus isian tanggal ini?')) put(null); };
+$('target').onchange = () => { data.target = Number($('target').value) || 0; save(); };
+$('days').onchange = () => { data.days = Number($('days').value) || 0; save(); };
+$('month').onchange = render;
+$('month').value = today.slice(0,7);
+$('date').value = today;
+$('target').value = data.target;
+$('days').value = data.days;
 render();
 </script>
 </body>
