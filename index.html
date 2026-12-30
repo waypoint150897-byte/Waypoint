@@ -18,6 +18,9 @@ input,button{font:inherit;color:#F5EFE0;background:#13233A;border:1px solid #2B4
 .line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #2B4063}
 .muted{color:#8FA3BF;font-size:14px}
 label{display:block;margin-top:8px}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-height:44px}
+h2{font-size:18px;margin:0 0 4px}
+.right{text-align:right}
 </style>
 </head>
 <body>
@@ -45,7 +48,11 @@ label{display:block;margin-top:8px}
       <button id="clear">Hapus</button>
     </div>
   </div>
-  <div id="list"></div>
+  <div class="card">
+    <h2>Laporan bulanan</h2>
+    <div id="summary"></div>
+    <div id="list"></div>
+  </div>
 </div>
 <script>
 const $ = id => document.getElementById(id);
@@ -68,13 +75,14 @@ function render() {
   if (!month) return;
   const [y,m] = month.split('-').map(Number);
   const length = new Date(y, m, 0).getDate();
-  let total = 0, worked = 0, free = 0;
+  let total = 0, worked = 0, free = 0, off = 0;
+  const avg = data.days ? data.target / data.days : 0;
   const rows = [];
   for (let d = 1; d <= length; d++) {
     const key = month+'-'+pad(d);
     const v = data.log[key];
     if (v === undefined) { if (key >= today) free++; continue; }
-    if (v !== 'libur') { total += v; worked++; }
+    if (v !== 'libur') { total += v; worked++; } else off++;
     rows.push([d, v, total]);
   }
   const rest = Math.max(data.target - total, 0);
@@ -82,18 +90,36 @@ function render() {
   $('per').textContent = !rest ? 'Target tercapai' : left ? rp(rest/left) : 'Hari habis';
   $('fill').style.width = Math.min(data.target ? total/data.target*100 : 0, 100) + '%';
   $('info').textContent = 'Terjual ' + rp(total) + ' · Sisa ' + rp(rest) + ' · ' + left + ' hari kerja lagi';
+  $('summary').textContent = '';
+  addLine($('summary'), 'Total terjual', rp(total));
+  addLine($('summary'), 'Pencapaian', (data.target ? (Math.floor(total/data.target*1000)/10).toLocaleString('id-ID') : 0) + '% dari target');
+  addLine($('summary'), 'Hari diisi', worked + ' kerja, ' + off + ' libur');
+  addLine($('summary'), 'Rata-rata per hari', worked ? rp(total/worked) : '-');
+  addLine($('summary'), 'Rata-rata target', rp(avg));
   $('list').textContent = '';
-  rows.reverse().forEach(([d, v, sum]) => {
-    const line = document.createElement('div');
-    line.className = 'line';
-    const a = document.createElement('span');
-    a.textContent = 'Tgl ' + d + ': ' + (v === 'libur' ? 'Libur' : rp(v));
-    const b = document.createElement('span');
-    b.className = 'muted';
-    b.textContent = 'total ' + rp(sum);
-    line.append(a, b);
-    $('list').append(line);
+  if (!rows.length) addLine($('list'), 'Belum ada isian bulan ini', '');
+  rows.forEach(([d, v, sum]) => {
+    if (v === 'libur') { addLine($('list'), 'Tgl ' + d + ': Libur', 'total ' + rp(sum)); return; }
+    const diff = Math.round(v - Math.ceil(avg));
+    addLine($('list'), 'Tgl ' + d + ': ' + rp(v), (diff < 0 ? '-' : '+') + rp(Math.abs(diff)), 'total ' + rp(sum));
   });
+}
+
+function addLine(box, left, right, note) {
+  const line = document.createElement('div');
+  line.className = 'line';
+  const a = document.createElement('span');
+  a.textContent = left;
+  const b = document.createElement('span');
+  b.className = 'muted right';
+  b.textContent = right;
+  if (note) {
+    const c = document.createElement('div');
+    c.textContent = note;
+    b.append(c);
+  }
+  line.append(a, b);
+  box.append(line);
 }
 
 function put(value) {
