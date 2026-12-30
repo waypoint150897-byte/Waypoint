@@ -6,26 +6,32 @@
 <title>Waypoint - Target Jualan</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0F1B2D;color:#F5EFE0;font-family:-apple-system,sans-serif}
+body{margin:0;background:#F4F5FB;color:#242934;font-family:-apple-system,sans-serif}
 .wrap{max-width:560px;margin:auto;padding:16px}
-input,button{font:inherit;color:#F5EFE0;background:#13233A;border:1px solid #2B4063;border-radius:10px;padding:10px 12px;width:100%;min-width:0}
-.gold{background:#D4A64A;color:#0F1B2D;border:0;font-weight:600}
-.card{background:#1A2B45;border-radius:14px;padding:14px;margin-bottom:12px}
-.big{font-size:30px;font-weight:700;color:#D4A64A}
-.row{display:flex;gap:8px;margin-top:8px}
-.bar{height:10px;background:#13233A;border-radius:9px;overflow:hidden;margin:8px 0}
-.bar div{height:100%;background:#D4A64A}
-.line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #2B4063}
-.muted{color:#8FA3BF;font-size:14px}
-label{display:block;margin-top:8px}
+header{background:#1D1B31;color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+h1{font-size:22px;margin:0}
+h2{font-size:18px;margin:0 0 8px}
+input,button{font:inherit;color:#242934;background:#F4F5FB;border:1px solid #E2E4F0;border-radius:12px;padding:10px 12px;width:100%;min-width:0}
 input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-height:44px}
-h2{font-size:18px;margin:0 0 4px}
+.gold{background:#5C61F2;color:#fff;border:0;font-weight:600}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 4px 18px rgba(40,40,90,.07)}
+.big{font-size:32px;font-weight:700;color:#5C61F2}
+.row{display:flex;gap:8px;margin-top:8px}
+.ring{width:150px;height:150px;margin:4px auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ring span{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}
+.chart{display:flex;align-items:flex-end;gap:2px;height:120px}
+.chart i{flex:1;border-radius:4px 4px 0 0;background:#E8E9F5;min-height:3px}
+.line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #EEF0F6}
+.muted{color:#6B7085;font-size:14px}
 .right{text-align:right}
+.up{color:#1E7A34}
+.down{color:#C0264F}
+label{display:block;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Target Jualan</h1>
+  <header><h1>Target Jualan</h1></header>
   <div class="card">
     <label class="muted">Bulan<input id="month" type="month"></label>
     <div class="row">
@@ -36,7 +42,7 @@ h2{font-size:18px;margin:0 0 4px}
   <div class="card">
     <div class="muted">Harus terjual per hari kerja</div>
     <div id="per" class="big"></div>
-    <div class="bar"><div id="fill"></div></div>
+    <div id="ring" class="ring"><span id="pct"></span></div>
     <div id="info" class="muted"></div>
   </div>
   <div class="card">
@@ -47,6 +53,11 @@ h2{font-size:18px;margin:0 0 4px}
       <button id="off">Libur</button>
       <button id="clear">Hapus</button>
     </div>
+  </div>
+  <div class="card">
+    <h2>Grafik harian</h2>
+    <div id="chart" class="chart"></div>
+    <div class="muted">Ungu: capai rata-rata target. Kuning: di bawahnya.</div>
   </div>
   <div class="card">
     <h2>Laporan bulanan</h2>
@@ -88,7 +99,20 @@ function render() {
   const rest = Math.max(data.target - total, 0);
   const left = Math.min(Math.max(data.days - worked, 0), free);
   $('per').textContent = !rest ? 'Target tercapai' : left ? rp(rest/left) : 'Hari habis';
-  $('fill').style.width = Math.min(data.target ? total/data.target*100 : 0, 100) + '%';
+  const pct = data.target ? Math.floor(total/data.target*100) : 0;
+  $('pct').textContent = pct + '%';
+  $('ring').style.background = 'conic-gradient(#5C61F2 ' + Math.min(pct,100) + '%, #E8E9F5 0)';
+  const top = Math.max(avg, ...rows.map(r => r[1] === 'libur' ? 0 : r[1]), 1);
+  $('chart').textContent = '';
+  for (let d = 1; d <= length; d++) {
+    const v = data.log[month+'-'+pad(d)];
+    const bar = document.createElement('i');
+    if (typeof v === 'number') {
+      bar.style.height = (v/top*100) + '%';
+      bar.style.background = v >= Math.ceil(avg) ? '#5C61F2' : '#E9B429';
+    }
+    $('chart').append(bar);
+  }
   $('info').textContent = 'Terjual ' + rp(total) + ' · Sisa ' + rp(rest) + ' · ' + left + ' hari kerja lagi';
   $('summary').textContent = '';
   addLine($('summary'), 'Total terjual', rp(total));
@@ -111,11 +135,12 @@ function addLine(box, left, right, note) {
   const a = document.createElement('span');
   a.textContent = left;
   const b = document.createElement('span');
-  b.className = 'muted right';
+  b.className = 'right ' + (right[0] === '+' ? 'up' : right[0] === '-' ? 'down' : 'muted');
   b.textContent = right;
   if (note) {
     const c = document.createElement('div');
     c.textContent = note;
+    c.className = 'muted';
     b.append(c);
   }
   line.append(a, b);
