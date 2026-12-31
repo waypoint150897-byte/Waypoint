@@ -8,15 +8,15 @@
 :root{--ink:#1d1613;--mute:#7d726c;--soft:#f1eeec;--brown:#6b4235;--brown2:#976a5b;--green:#5f9e6e;--sand:#d3ae7c;--orange:#e89b45}
 *{box-sizing:border-box}
 body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:480px;margin:0 auto;min-height:100vh;background:#fff;position:relative;overflow:hidden;padding:20px 18px 110px}
+main{max-width:480px;margin:0 auto;min-height:100vh;background:#fff;position:relative;overflow:clip;padding:20px 18px 110px}
 main:before,main:after{content:"";position:absolute;top:-70px;border-radius:45% 55% 40% 60%;pointer-events:none}
 main:before{right:-30px;width:190px;height:150px;background:var(--green)}
 main:after{right:-60px;width:130px;height:125px;background:var(--brown2)}
 h1{font-size:34px;font-weight:800;letter-spacing:-1px;margin:6px 0 20px}
 h2{font-size:17px;font-weight:800;margin:22px 0 10px}
 label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 5px}
-input,button{font:inherit;width:100%;padding:13px 16px;border-radius:16px;border:2px solid transparent;background:var(--soft);color:var(--ink)}
-input:focus-visible,button:focus-visible{outline:2px solid var(--brown)}
+input,button,select,textarea{font:inherit;width:100%;padding:13px 16px;border-radius:16px;border:2px solid transparent;background:var(--soft);color:var(--ink)}
+input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brown)}
 button{background:var(--brown);color:#fff;font-weight:700;margin-top:12px;border-radius:999px}
 button.sec{background:var(--soft);color:var(--ink)}
 button:disabled{opacity:.5}
@@ -38,7 +38,15 @@ progress{width:100%;height:14px;accent-color:var(--green)}
 .cal button{margin:0;padding:10px 0;border-radius:50%;background:var(--soft);color:var(--ink);font-weight:500}
 .cal button.off{background:var(--brown);color:#fff}
 .cal button.today{border-color:var(--green)}
-nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;background:#fff;padding:6px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0000000f;z-index:2}
+.card{position:sticky;top:calc(10px + var(--i) * 44px);min-height:240px;max-height:calc(100vh - 340px);overflow:auto;margin-bottom:24px;padding:12px 18px 18px;border-radius:26px;background:var(--c);color:#fff;box-shadow:0 -6px 18px #0003;overflow-wrap:anywhere}
+.card h3{margin:0 0 18px;font-size:18px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card details{background:#fff;color:var(--ink);border-radius:16px;padding:12px 14px;margin-top:8px}
+.card summary{font-weight:700}
+.card p{margin:8px 0 0;white-space:pre-wrap}
+.box{margin-top:12px}
+.box>summary{font-weight:800;padding:8px 0}
+textarea{min-height:90px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;background:#fff;padding:6px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0000000f;z-index:2}
 nav button{margin:0;background:none;color:var(--mute);font-size:12px;padding:8px 0;font-weight:600}
 nav button span{display:block;font-size:20px;line-height:1.3}
 nav button[aria-current=page]{color:var(--ink);background:var(--soft)}
@@ -85,6 +93,40 @@ nav button[aria-current=page]{color:var(--ink);background:var(--soft)}
     <div id="saved"></div>
   </form>
 
+  <div data-tab="study" hidden>
+    <h2>Materi</h2>
+    <details class="box">
+      <summary>+ Tambah kategori</summary>
+      <form id="catForm">
+        <label for="catName">Nama kategori</label><input id="catName" required>
+        <label for="catDesc">Keterangan</label><input id="catDesc">
+        <button>Simpan kategori</button>
+      </form>
+    </details>
+    <details class="box">
+      <summary>+ Tambah materi</summary>
+      <form id="matForm">
+        <label for="category_id">Kategori</label><select id="category_id" required></select>
+        <label for="type">Jenis</label>
+        <select id="type">
+          <option value="praktis">Praktis</option>
+          <option value="teori">Teori</option>
+          <option value="strategi">Strategi</option>
+          <option value="psikologi">Psikologi</option>
+          <option value="pengalaman">Pengalaman</option>
+          <option value="analisis">Analisis</option>
+        </select>
+        <label for="title">Judul</label><input id="title" required>
+        <label for="content">Isi</label><textarea id="content" required></textarea>
+        <label for="why">Kenapa begitu</label><textarea id="why"></textarea>
+        <label for="how_to_apply">Cara menerapkan</label><textarea id="how_to_apply"></textarea>
+        <label for="source">Sumber</label><input id="source">
+        <button>Simpan materi</button>
+      </form>
+    </details>
+    <div id="cards"></div>
+  </div>
+
   <div data-tab="off" hidden>
     <h2>Tandai libur</h2>
     <div class="cal" id="cal"></div>
@@ -101,6 +143,7 @@ nav button[aria-current=page]{color:var(--ink);background:var(--soft)}
   <nav>
     <button type="button" data-go="home" aria-current="page"><span>⌂</span>Beranda</button>
     <button type="button" data-go="entry"><span>✎</span>Isi</button>
+    <button type="button" data-go="study"><span>▤</span>Materi</button>
     <button type="button" data-go="off"><span>▦</span>Libur</button>
     <button type="button" data-go="me"><span>☺</span>Akun</button>
   </nav>
@@ -225,6 +268,51 @@ async function loadDay(){
   }
 }
 
+const COLORS = ['#6b4235','#3f7550','#9a5a14','#875a4b','#2f5d6b','#4a3b63'];
+function el(tag,text){ const e=document.createElement(tag); if(text) e.textContent=text; return e }
+
+async function loadStudy(){
+  const [c,m] = await Promise.all([
+    db.from('categories').select('*').order('created_at'),
+    db.from('materials').select('*').order('created_at')
+  ]);
+  const cats=ok(c), mats=ok(m), chosen=$('category_id').value;
+  $('category_id').textContent=''; $('cards').textContent='';
+  cats.forEach((cat,n)=>{
+    $('category_id').append(new Option(cat.name,cat.id));
+    const card=el('article'); card.className='card';
+    card.style.setProperty('--i',Math.min(n,5)); card.style.setProperty('--c',COLORS[n%COLORS.length]);
+    card.append(el('h3',cat.name));
+    if(cat.description) card.append(el('p',cat.description));
+    const list=mats.filter(x=>x.category_id===cat.id);
+    if(!list.length) card.append(el('p','Belum ada materi. Ketuk "+ Tambah materi".'));
+    for(const x of list){
+      const d=el('details'); d.append(el('summary',x.title), el('p',x.content));
+      for(const [k,label] of [['why','Kenapa begitu'],['how_to_apply','Cara menerapkan'],['source','Sumber']])
+        if(x[k]) d.append(el('p',`${label}: ${x[k]}`));
+      card.append(d);
+    }
+    $('cards').append(card);
+  });
+  if(chosen) $('category_id').value=chosen;
+  if(!cats.length) $('cards').append(el('p','Belum ada kategori. Ketuk "+ Tambah kategori".'));
+}
+
+function saveStudy(form,table,row){
+  form.onsubmit = e => {
+    e.preventDefault();
+    const btn=form.querySelector('button'); btn.disabled=true;
+    run(async()=>{
+      ok(await db.from(table).insert(row()));
+      form.reset(); await loadStudy(); toast('Tersimpan.');
+    }).finally(()=>btn.disabled=false);
+  };
+}
+const val = id => $(id).value.trim() || null;
+saveStudy($('catForm'),'categories',()=>({name:val('catName'),description:val('catDesc')}));
+saveStudy($('matForm'),'materials',()=>Object.fromEntries(
+  ['category_id','type','title','content','why','how_to_apply','source'].map(k=>[k,val(k)])));
+
 $('entry').onsubmit = e => {
   e.preventDefault();
   const date=$('date').value;
@@ -259,6 +347,7 @@ async function start(){
   show('app');
   $('date').value = monthInfo().today;
   if(!$('buyers').children.length) addBuyer();
+  run(loadStudy);
   await run(load);
 }
 const cred = () => ({email:$('email').value, password:$('pass').value});
