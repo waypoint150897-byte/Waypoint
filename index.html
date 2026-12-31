@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Waypoint</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0C333B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Waypoint">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@500;600;700&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -68,6 +74,12 @@ nav button{min-height:40px}
 .home nav button{text-shadow:inherit}
 .home nav button.on{background:none;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:9px}
 .home .sheet{text-shadow:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.kartu{background:#103e46e6;border-radius:16px;padding:12px;font-size:12px}
+.kartu b{display:block;font-size:17px;margin-top:4px}
+.grafik{display:flex;align-items:flex-end;gap:2px;height:110px;background:#103e46e6;border-radius:16px;padding:10px;flex:none}
+.grafik i{flex:1;background:#FFC65C;border-radius:2px 2px 0 0;min-height:1px}
+nav button{padding:0 4px}
 </style>
 </head>
 <body>
@@ -125,7 +137,7 @@ ${p>=100
 <circle cx="4" cy="-34" r="5.5" fill="#fff" stroke="none"/>
 </g></svg>`;
 }
-const nav=()=>`<nav>${[['home','Beranda'],['riwayat','Riwayat'],['libur','Atur']].map(([k,v])=>`<button class="${page===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}</nav>`;
+const nav=()=>`<nav>${[['home','Beranda'],['dash','Dashboard'],['riwayat','Riwayat'],['libur','Atur']].map(([k,v])=>`<button class="${page===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}</nav>`;
 
 function render(){
   const h=hitung(), persen=Math.min(100,h.total/TARGET*100);
@@ -145,6 +157,8 @@ function render(){
       <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${h.today}">
       <label for="nom">Total penjualan (Rp)</label><input id="nom" inputmode="numeric" placeholder="0">
       <button onclick="isiJual()">Simpan</button><button class="tutup" onclick="sheet(false)">Batal</button></div></div>`;
+    }else if(page==='dash'){
+      isi=dashboard(h);
     }else if(page==='riwayat'){
       const rows=Object.keys(data.jual).filter(t=>t.startsWith(h.bulan)).sort().reverse()
         .map(t=>`<div class="row"><span>${t.split('-').reverse().join('/')}</span><b>${rp(data.jual[t])}</b></div>`).join('');
@@ -158,6 +172,25 @@ function render(){
     const head=page==='home'?`<header><h1>Waypoint</h1><b>${tanggal}</b></header><div class="trail">${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></div>`:'';
     app.innerHTML=scene('#0C333B',FOTO.beranda,90,`${head}<div class="bottom">${isi}${nav()}</div>`);
   }
+}
+function dashboard(h){
+  const isian=Object.entries(data.jual).filter(([t])=>t.startsWith(h.bulan)&&t<=h.today);
+  const rata=isian.length?h.total/isian.length:0;
+  const sisaHari=Math.max(0,h.hari-(data.jual[h.today]!==undefined?1:0));
+  const terbaik=isian.reduce((a,b)=>b[1]>a[1]?b:a,['',0]);
+  const maks=Math.max(1,terbaik[1]);
+  let batang='';
+  for(let i=1;i<=h.now.getDate();i++){
+    const n=data.jual[h.bulan+'-'+String(i).padStart(2,'0')]||0;
+    batang+=`<i style="height:${n/maks*100}%" title="Tgl ${i}: ${rp(n)}"></i>`;
+  }
+  const k=(j,v)=>`<div class="kartu">${j}<b>${v}</b></div>`;
+  return `<h1>Dashboard</h1><div class="grid">
+  ${k('Total bulan ini',rp(h.total))}${k('Capaian target',Math.floor(h.total/TARGET*100)+'%')}
+  ${k('Sisa target',rp(Math.max(0,TARGET-h.total)))}${k('Perlu per hari',rp(h.harian))}
+  ${k('Rata-rata per hari terisi',rp(rata))}${k('Proyeksi akhir bulan',rp(h.total+rata*sisaHari))}
+  ${k('Hari terbaik',terbaik[1]?terbaik[0].slice(8)+'/'+terbaik[0].slice(5,7)+' · '+rp(terbaik[1]):'-')}${k('Sisa hari kerja',h.hari)}
+  </div><b>Penjualan harian, tgl 1–${h.now.getDate()}</b><div class="grafik">${batang}</div>`;
 }
 function sheet(buka){document.getElementById('sheet').classList.toggle('buka',buka)}
 function go(p){page=p;render()}
@@ -174,6 +207,7 @@ function simpanTarget(){
 function tambahLibur(){const t=document.getElementById('lbr').value;if(t){data.libur[t]=true;save();render()}}
 function hapus(t){delete data.libur[t];save();render()}
 render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
