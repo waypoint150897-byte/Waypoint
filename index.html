@@ -51,6 +51,14 @@ nav button.on{background:#ffffff38;color:#fff}
 .tutup{background:transparent;color:#fff}
 h1,h2,.big{font-family:'Bricolage Grotesque','Figtree',sans-serif;letter-spacing:-.01em}
 .jejak{display:block;width:100%;height:auto;flex:none;overflow:visible}
+/* posisi foto beranda */
+.bg[style*="90%"]{height:auto;top:-22%}
+.bottom{gap:10px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.big{font-size:36px;line-height:1.15}
+nav button{min-height:40px}
+.trail{position:absolute;top:104px;left:16px;right:16px;padding:10px 8px 4px;background:#fdf8ec;border-radius:22px;box-shadow:0 8px 24px #0007}
+.trail .jejak text{fill:#12333a}.trail .jejak path[stroke="#fff"],.trail .jejak path[stroke="#ffffff55"]{stroke:#8a9a9c}
+.trail .jejak circle[fill="#fff"]{fill:#8a9a9c}.trail .jejak path[fill="#ffffff66"]{fill:#b9c4c3}
 </style>
 </head>
 <body>
@@ -85,7 +93,7 @@ const scene=(warna,img,pos,isi)=>{
   document.getElementById('app').style.background=warna;
   document.body.style.background=warna;
   return `<img class="bg" src="${img}" style="object-position:50% ${pos}%" alt="">
-<div class="fade" style="background:linear-gradient(transparent 42%,${warna}b3 58%,${warna} 74%)"></div>${isi}`;
+<div class="fade" style="background:linear-gradient(transparent 48%,${warna}b3 61%,${warna} 71%)"></div>${isi}`;
 };
 function jejak(p){
   const X=v=>16+v*3.1, Y=v=>86-v*.46;
@@ -95,7 +103,7 @@ function jejak(p){
 <circle r="3.5" fill="${p>=v?'#FFC65C':'#fff'}"/>
 <text y="18" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${v} jt</text></g>`).join('');
   const x=X(p)-(p>=100?14:0), y=Y(p);
-  return `<svg class="jejak" viewBox="0 0 342 110" role="img" aria-label="${Math.floor(p)} persen dari target">
+  return `<svg class="jejak" viewBox="0 12 342 98" role="img" aria-label="${Math.floor(p)} persen dari target">
 <path d="M${X(0)} ${Y(0)}L${X(100)} ${Y(100)}" stroke="#ffffff55" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>
 <path d="M${X(0)} ${Y(0)}L${X(p)} ${Y(p)}" stroke="#FFC65C" stroke-width="4" stroke-linecap="round"/>
 ${bendera}
@@ -125,7 +133,6 @@ function render(){
     let isi;
     if(page==='home'){
       isi=`<div><b>Target hari ini</b><div class="big">${rp(h.harian)}</div></div>
-      ${jejak(persen)}
       <div class="info">${Math.floor(persen)}% tercapai, sisa ${rp(Math.max(0,TARGET-h.total))}, ${h.hari} hari kerja</div>
       <button onclick="sheet(true)">+ Isi penjualan</button>
       <div class="sheet" id="sheet" onclick="if(event.target===this)sheet(false)"><div class="panel">
@@ -143,7 +150,7 @@ function render(){
       isi=`<h1>Hari libur</h1><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tambah libur</button><div class="list">${list||'Isi jadwal libur minggu ini.'}</div>`;
     }
     const tanggal=h.now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
-    const head=page==='home'?`<header><h1>Waypoint</h1><b>${tanggal}</b></header>`:'';
+    const head=page==='home'?`<header><h1>Waypoint</h1><b>${tanggal}</b></header><div class="trail">${jejak(persen)}</div>`:'';
     app.innerHTML=scene('#0C333B',FOTO.beranda,90,`${head}<div class="bottom">${isi}${nav()}</div>`);
   }
 }
