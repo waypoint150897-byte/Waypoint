@@ -91,6 +91,16 @@ header h1{font-family:'Archivo Black',sans-serif!important;font-weight:400!impor
 .panel{max-height:88%;overflow:auto}.panel>*{flex:none}
 .beli{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .masuk{position:absolute;left:0;right:0;bottom:0}
+/* tab satu baris */
+#app{--atas:80%}#app.buka{--atas:200px}
+#app:not(.buka) .isi>:not(.judul):not(.ringkas){display:none}
+.lembar{top:var(--atas)!important;left:8px!important;right:8px!important;pointer-events:none}
+.lidah,.badan{pointer-events:auto}
+.lidah{width:25%;font-size:11px!important;letter-spacing:0;background:#2f6660}
+.lidah:before,.lidah:after{display:none}
+.lembar.depan .lidah{background:#12454c;color:#FFC65C!important}
+.big{font-size:46px}.big.lunas{color:#FFC65C}
+.row[onclick]{cursor:pointer;padding:15px 0}
 </style>
 </head>
 <body>
@@ -154,13 +164,13 @@ const HAL=['home','dash','riwayat','libur'];
 const NAMA=['Beranda','Dashboard','Riwayat','Atur'];
 const WARNA=['#12454c','#2f6660','#5f7f4e','#9a7f52'];
 const IKON=['M3 20L12 4l9 16zM9 20l3-6 3 6', 'M4 20V11M10 20V4M16 20v-7M22 20H2', 'M5 3h14v18H5zM9 8h6M9 12h6', 'M12 2a10 10 0 100 20 10 10 0 000-20zM16 8l-2 6-6 2 2-6z'];
-const X=['5%','62%','34%','19%'];
+const X=['0%','25%','50%','75%'];
 function render(){
   const h=hitung(), persen=Math.min(100,h.total/TARGET*100), app=document.getElementById('app');
   const tgl=t=>t.split('-').reverse().join('/');
   const bln=BLN||h.bulan, hariBln=Object.keys(data.jual).filter(t=>t.startsWith(bln)).sort().reverse();
   const rows=hariBln
-    .map(t=>`<div class="row"><span>${tgl(t)}</span><b>${rp(data.jual[t])}</b><button style="width:auto" onclick="sheet(true,'${t}')">Ubah</button></div>`).join('');
+    .map(t=>`<div class="row" role="button" tabindex="0" onclick="sheet(true,'${t}')"><span>${tgl(t)}</span><b>${rp(data.jual[t])} ›</b></div>`).join('');
   const list=Object.keys(data.libur).filter(t=>t.startsWith(h.bulan)).sort()
     .map(t=>`<div class="row"><span>${tgl(t)}</span><button style="width:auto" onclick="hapus('${t}')">Hapus</button></div>`).join('');
   const tanggal=h.now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
@@ -169,7 +179,7 @@ function render(){
     ? `<h2 class="judul">Libur</h2><p>Istirahat dulu. Target dibagi ke hari kerja yang tersisa.</p>`
     : (h.total>=TARGET
       ? `<h2 class="judul">Tercapai!</h2><div class="baris">${rp(h.total)} bulan ini</div>`
-      : `<h2 class="judul">Hari ini</h2><span class="label">Kurang hari ini</span><div class="big">${rp(kurang)}</div>
+      : `<h2 class="judul">Hari ini</h2><span class="label">Kurang hari ini</span><div class="big${kurang?'':' lunas'}">${kurang?'':'✓ '}${rp(kurang)}</div>
 <div class="baris"><span>Masuk / target</span><b>${rp(masukIni)} / ${rp(h.harian)}</b></div>
 <div class="baris"><span>Sisa target</span><b>${rp(Math.max(0,TARGET-h.total))}</b></div>
 <div class="bar"><i style="width:${persen}%"></i></div><span class="label">${Math.floor(persen)}% tercapai</span>`)
