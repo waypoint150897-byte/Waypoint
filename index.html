@@ -106,20 +106,27 @@ const scene=(warna,img,pos,isi)=>{
 <div class="fade" style="background:linear-gradient(transparent 48%,${warna}b3 61%,${warna} 71%)"></div>${isi}`;
 };
 function jejak(p){
-  // tanjakan landai: kurva dari kiri bawah ke bendera kanan atas
-  const P=[[18,80],[110,80],[190,34],[292,34]], t=p/100;
-  const mix=(a,b)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-  const a=mix(P[0],P[1]), b=mix(P[1],P[2]), c=mix(P[2],P[3]), d=mix(a,b), e=mix(b,c), v=mix(d,e);
-  const sudut=Math.atan2(e[1]-d[1],e[0]-d[0])*180/Math.PI;
+  // garis lurus landai, bendera di titik persen target
+  const X=v=>18+v*2.98, Y=v=>66-v*.18;
+  const bendera=[30,70,90,100].map(v=>`<g transform="translate(${X(v)} ${Y(v)})">
+<path d="M0 0V-22" stroke="#fff" stroke-width="2"/><path d="M1 -22L14 -17.5L1 -13Z" fill="${p>=v?'#FFC65C':'#ffffffaa'}"/>
+<circle r="4" fill="${p>=v?'#FFC65C':'#fff'}"/>
+<text y="19" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${v}%</text></g>`).join('');
+  const x=X(p)-(p>=100?14:0);
   return `<svg class="jejak" viewBox="0 0 342 92" role="img" aria-label="${Math.floor(p)} persen dari target" fill="none" stroke-linecap="round">
-<path d="M${P[0]}C${P[1]} ${P[2]} ${P[3]}" stroke="#ffffff99" stroke-width="7"/>
-${p>0?`<path d="M${P[0]}C${a} ${d} ${v}" stroke="#FFC65C" stroke-width="7"/>`:''}
-<path d="M320 34V8" stroke="#fff" stroke-width="2"/><path d="M321 8L338 14L321 20Z" fill="#FFC65C"/>
-<g transform="translate(${v[0]} ${v[1]-2}) rotate(${sudut})" stroke-linejoin="round">
-<path d="M-20 -24H8Q11 -24 13 -21L21 -12V-4H-20Z" fill="#fff" stroke="#14303a" stroke-width="1.5"/>
-<path d="M-16 -20H-7V-13H-16ZM-4 -20H5V-13H-4ZM8 -20H10L16 -13H8Z" fill="#4bb4d8"/>
-<path d="M-19 -9H20" stroke="#f08a3c" stroke-width="3"/>
-<g fill="#14303a" stroke="#fff" stroke-width="1.5"><circle cx="-11" cy="-3" r="5"/><circle cx="12" cy="-3" r="5"/></g>
+<path d="M${X(0)} ${Y(0)}L${X(100)} ${Y(100)}" stroke="#ffffff99" stroke-width="6"/>
+${p>0?`<path d="M${X(0)} ${Y(0)}L${X(p)} ${Y(p)}" stroke="#FFC65C" stroke-width="6"/>`:''}
+${bendera}
+<g transform="translate(${x} ${Y(p)-3})" stroke-linejoin="round">
+<path d="M7 -30L14 0" stroke="#e8d3a8" stroke-width="1.8"/>
+<path d="M-1 -14L-7 -7L-8 -1M1 -14L7 -9L5 -2" stroke="#f2b891" stroke-width="3.5"/>
+<path d="M-11 -1H-6M3 -2H9" stroke="#f0703c" stroke-width="4.5"/>
+<path d="M0 -15V-13" stroke="#14222b" stroke-width="8"/>
+<rect x="-12" y="-29" width="10" height="13" rx="4" fill="#f08a3c"/>
+<path d="M0 -16L3 -26" stroke="#3b8fc4" stroke-width="9"/>
+<path d="M3 -24L10 -20" stroke="#3b8fc4" stroke-width="3.5"/>
+<circle cx="5" cy="-33" r="5.5" fill="#f2b891"/>
+<path d="M-1 -32C-1 -41 9 -42 11 -35L4 -35L1 -29Z" fill="#2f6f9f"/>
 </g></svg>`;
 }
 const nav=()=>`<nav>${[['home','Beranda'],['riwayat','Riwayat'],['libur','Atur']].map(([k,v])=>`<button class="${page===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}</nav>`;
