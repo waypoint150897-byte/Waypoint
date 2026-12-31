@@ -251,19 +251,19 @@ function render(){
     ? `<h2 class="judul">Off Day</h2><p>Istirahat dulu. Target dibagi ke hari kerja yang tersisa.</p>`
     : (h.total>=TARGET
       ? `<h2 class="judul">Tercapai!</h2><div class="baris">${rp(h.total)} bulan ini</div>`
-      : `<h2 class="judul">Hari ini</h2><span class="label">Kurang hari ini</span><div class="big${kurang?'':' lunas'}">${kurang?'':'✓ '}${rp(kurang)}</div>
+      : `<h2 class="judul">Hari ini</h2><span class="label">Target hari ini</span><div class="big${kurang?'':' lunas'}">${kurang?'':'✓ '}${rp(kurang)}</div>
 <div class="baris"><span>Masuk / target</span><b>${rp(masukIni)} / ${rp(h.harian)}</b></div>
 <div class="baris"><span>Sisa target</span><b>${rp(Math.max(0,TARGET-h.total))}</b></div>
 <div class="bar"><i style="width:${persen}%"></i></div><span class="label">${Math.floor(persen)}% tercapai</span>`)
       +`<button class="utama" onclick="sheet(true)">+ Isi penjualan</button>`;
-  const ringkas=[data.libur[h.today]?'Istirahat dulu sambil ngopi':h.total>=TARGET?'Target bulan ini tercapai':'Kurang hari ini '+rp(kurang),
+  const ringkas=[data.libur[h.today]?'Istirahat dulu sambil ngopi':h.total>=TARGET?'Target bulan ini tercapai':'Target hari ini '+rp(kurang),
     'Total '+rp(h.total),Object.keys(data.jual).filter(t=>t.startsWith(h.bulan)).length+' hari terisi','Target '+rp(TARGET)];
   const isi=[beranda,
     dashboard(h),
     `<h2 class="judul">Riwayat</h2><input type="month" aria-label="Pilih bulan" value="${bln}" onchange="BLN=this.value;render()"><div>${rows||'Belum ada penjualan di bulan ini.'}</div><b>Total ${rp(hariBln.reduce((a,t)=>a+data.jual[t],0))}</b>`,
     `<h2 class="judul">Atur</h2><label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div><span class="label">Foto latar</span><button type="button" onclick="pilihLatar()">Tambah foto</button>${daftarLatar()}<button onclick="keluar()">Keluar akun</button>`];
   app.innerHTML=`<img class="foto" alt=""><div class="kabut"></div>
-<div class="melayang">${data.libur[h.today]?'<div class="stiker"><b>Off Day</b><span>Selamat istirahat</span></div>':`<span>KURANG HARI INI</span><b>${rp(kurang)}</b>`}</div>
+<div class="melayang">${data.libur[h.today]?'<div class="stiker"><b>Off Day</b><span>Selamat istirahat</span></div>':`<span>Target hari ini</span><b>${rp(kurang)}</b>`}</div>
 <header><h1><span class="akun">${profil()}<button type="button" class="nama" onclick="gantiNama()" aria-label="Ganti nama">${amankan(NAMAKU)} ✎</button></span>Waypoint</h1><p>${tanggal}</p>${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></header>`
     +HAL.map((k,i)=>`<section class="lembar" style="--warna:${WARNA[i]};--x:${X[i]}"><div class="badan""><div class="isi">${isi[i].replace('</h2>',`</h2><div class="ringkas">${ringkas[i]}</div>`)}</div></div><button class="lidah" onclick="go('${k}')">${NAMA[i]}</button></section>`).join('')
     +`
