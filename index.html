@@ -300,9 +300,23 @@ function pembeli(bulan){
   return [d.length,new Set(d.map(b=>b.phone.replace(/\D/g,'').replace(/^62/,'0'))).size];
 }
 function daftarBeli(bulan){
-  return data.beli.filter(b=>b.bought_on.startsWith(bulan)).sort((a,b)=>b.bought_on.localeCompare(a.bought_on))
-    .map(b=>`<div class="row"><span>${amankan(b.name)}<br>${amankan(b.phone)}</span><b>${b.bought_on.split('-').reverse().join('/')}</b></div>`).join('')||'Belum ada pembeli bulan ini.';
+  const d=data.beli.filter(b=>b.bought_on.startsWith(bulan)).sort((a,b)=>b.bought_on.localeCompare(a.bought_on));
+  if(!d.length)return 'Belum ada pembeli bulan ini.';
+  const tombol=(teks,label)=>`<button type="button" data-salin="${encodeURIComponent(teks)}" style="width:auto;flex:none">${label}</button>`;
+  const unik=new Map();
+  d.forEach(b=>{const k=b.phone.replace(/\D/g,'').replace(/^62/,'0');if(k&&!unik.has(k))unik.set(k,b.name+' - '+b.phone)});
+  return (unik.size?tombol([...unik.values()].join('\n'),'Salin semua'):'')+
+    d.map(b=>`<div class="row" style="align-items:center;gap:8px"><span style="flex:1">${amankan(b.name)}<br>${amankan(b.phone)}</span><b>${b.bought_on.split('-').reverse().join('/')}</b>${b.phone?tombol(b.phone,'Salin'):''}</div>`).join('');
 }
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-salin]');
+  if(!t)return;
+  const teks=decodeURIComponent(t.dataset.salin);
+  try{await navigator.clipboard.writeText(teks)}catch(_){return prompt('Salin manual:',teks)}
+  t.dataset.label=t.dataset.label||t.textContent;
+  t.textContent='Tersalin ✓';
+  setTimeout(()=>t.textContent=t.dataset.label,2000);
+});
 function dashboard(h){
   const isian=Object.entries(data.jual).filter(([t])=>t.startsWith(h.bulan)&&t<=h.today);
   const rata=isian.length?h.total/isian.length:0;
