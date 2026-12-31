@@ -6,103 +6,58 @@
 <title>Waypoint</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0C333B">
+<meta name="theme-color" content="#efe8da">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Waypoint">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#222;color:#fff;font-family:'Figtree',sans-serif}
-#app{position:relative;overflow:hidden;max-width:430px;height:100vh;height:100dvh;min-height:640px;margin:auto}
-.bg{position:absolute;top:0;left:0;width:100%;height:68%;object-fit:cover}
-.fade{position:absolute;inset:0}
-header{position:absolute;top:34px;left:24px;color:#fff;text-shadow:0 1px 8px #000,0 0 3px #000}
-h1{margin:0;font-size:32px}
-.bottom{position:absolute;left:0;right:0;bottom:0;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:0 24px calc(22px + env(safe-area-inset-bottom))}
-.big{font-size:40px;font-weight:800}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chips span{background:#ffffff29;border-radius:20px;padding:8px 12px;font-size:12px;font-weight:700}
-.bar{height:8px;border-radius:4px;background:#ffffff4d}
-.bar i{display:block;height:100%;border-radius:4px;background:#FFC65C}
-.marks{display:flex;justify-content:space-between;font-size:11px;font-weight:700}
-button,input{font:700 14px 'Figtree',sans-serif;min-height:46px;border:0;border-radius:24px;padding:0 16px;width:100%}
-button{background:#fff;color:#24150F;cursor:pointer}
-nav{display:flex;gap:8px}
-nav button{background:transparent;color:#fff}
-nav button.on{background:#fff;color:#24150F}
-.list{max-height:280px;overflow:auto}
-.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff33}
-
-/* foto menyatu dengan panel bergelombang */
-#app{height:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-.bg{position:relative;display:block;width:100%;height:58vh;min-height:360px;flex:none}
-.wave{position:relative;display:block;width:100%;height:90px;margin-top:-89px;flex:none}
-.bottom{position:relative;max-height:none;overflow:visible;flex:1;padding-top:4px}
-h1{line-height:1.15}
-input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;background:#fff;color:#24150F;text-align:center}
-/* tampilan menyatu */
-#app{display:block;height:100vh;height:100dvh;min-height:600px}
-.bg{position:absolute;top:0;height:100%;min-height:0}
-.fade{position:absolute;inset:0}
-.bottom{position:absolute;max-height:calc(100% - 110px);overflow:auto;padding-top:0;gap:14px}
-.bar{height:3px;flex:none}
-.info{font-size:13px;opacity:.85}
-nav{background:#ffffff1f;border:1px solid #ffffff33;border-radius:30px;padding:5px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-nav button.on{background:#ffffff38;color:#fff}
-.sheet{position:fixed;inset:0;z-index:5;background:#0007;display:none;align-items:flex-end;justify-content:center}
+:root{--tinta:#1f1d1b;--pink:#f4639a;--krem:#f8f3e9;--hijau:#4f7d5c;--garis:#dfd5c2}
+html,body{height:100%}
+body{margin:0;background:#efe8da;color:var(--tinta);font-family:'IBM Plex Mono',monospace}
+#app{position:relative;overflow:hidden;max-width:430px;height:100vh;height:100dvh;min-height:600px;margin:auto;background:#efe8da;--nav:calc(66px + env(safe-area-inset-bottom));--atas:236px}
+.foto{position:absolute;top:0;left:0;width:100%;height:58%;object-fit:cover}
+.kabut{position:absolute;top:0;left:0;right:0;height:58%;background:linear-gradient(#0009,#0003 45%,#0000 65%,#efe8da)}
+header{position:absolute;top:calc(20px + env(safe-area-inset-top));left:22px;right:22px;color:#fff;text-shadow:0 1px 6px #000c}
+header h1{margin:0;font:40px/1.1 'Archivo Black',sans-serif;color:var(--pink);text-shadow:3px 3px 0 var(--hijau),0 2px 8px #0008}
+header p{margin:4px 0 0;font-size:12px;font-weight:600}
+.jejak{display:block;width:100%;height:auto;overflow:visible;margin-top:6px;filter:drop-shadow(0 1px 3px #000a)}
+/* tumpukan map berkas: --d = kedalaman (0 paling depan) */
+.lembar{position:absolute;left:calc(8px + var(--d)*3px);right:calc(8px + var(--d)*3px);top:calc(var(--atas) + (3 - var(--d))*30px);bottom:var(--nav);z-index:calc(4 - var(--d));transition:top .35s,left .35s,right .35s}
+.lidah{position:absolute;top:0;left:var(--x);width:32%;height:41px;border:0;padding:0;border-radius:14px 14px 0 0;background:var(--warna);font:600 13px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta);cursor:pointer;box-shadow:0 -2px 6px #0002}
+.lidah:before,.lidah:after{content:"";position:absolute;bottom:1px;width:14px;height:14px}
+.lidah:before{right:100%;background:radial-gradient(circle at 0 0,#0000 13.5px,var(--warna) 14px)}
+.lidah:after{left:100%;background:radial-gradient(circle at 100% 0,#0000 13.5px,var(--warna) 14px)}
+.badan{position:absolute;top:40px;left:0;right:0;bottom:0;border-radius:18px 18px 0 0;background:radial-gradient(#0000000f 1px,#0000 1.5px) 0 0/16px 16px,var(--warna);box-shadow:0 -3px 10px #0003}
+.isi{height:100%;overflow:auto;padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.lembar:not(.depan) .isi{visibility:hidden}
+.isi>*{flex:none}
+.judul{margin:0;font:38px/1.1 'Archivo Black',sans-serif;text-transform:uppercase;text-shadow:3px 3px 0 var(--pink)}
+.label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#7a7266}
+.big{font:36px/1.15 'Archivo Black',sans-serif}
+.baris,.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--garis);font-size:14px;font-weight:600}
+.bar{position:relative;height:9px;border-radius:5px;background:var(--garis)}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--pink)}
+.isi button,.isi input,.panel button,.panel input{font:600 14px 'IBM Plex Mono',monospace;min-height:46px;width:100%;border-radius:24px;border:1px solid #cfc3ac;background:#fffaf0;color:var(--tinta);padding:0 16px}
+button{cursor:pointer}
+.isi button.utama,.panel button.utama{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.isi input,.panel input{font-size:16px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kartu{border:1px solid var(--garis);border-radius:14px;padding:12px;font-size:11px;background:#fffaf0}
+.kartu b{display:block;font-size:15px;margin-top:4px}
+.grafik{display:flex;align-items:flex-end;gap:2px;height:100px;border-bottom:1px solid var(--garis)}
+.grafik i{flex:1;background:var(--pink);border-radius:3px 3px 0 0;min-height:1px}
+#menu{position:absolute;left:0;right:0;bottom:0;z-index:5;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);display:flex;background:#e6dece;border-top:1px solid #0002}
+#menu button{flex:1;border:0;background:none;font:600 12px 'IBM Plex Mono',monospace;color:var(--tinta)}
+#menu button.on{color:#c72f6b}
+#menu button.on:after{content:"";display:block;width:6px;height:6px;border-radius:3px;background:currentColor;margin:5px auto 0}
+.sheet{position:fixed;inset:0;z-index:9;background:#0006;display:none;align-items:flex-end;justify-content:center}
 .sheet.buka{display:flex}
-.panel{width:100%;max-width:430px;background:#103e46;border-radius:28px 28px 0 0;padding:22px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-.panel input,.panel input[type=date]{background:#ffffff1f;color:#fff;color-scheme:dark;border:1px solid #ffffff44;border-radius:16px;font-size:16px}
-.tutup{background:transparent;color:#fff}
-h1,h2,.big{font-family:'Bricolage Grotesque','Figtree',sans-serif;letter-spacing:-.01em}
-.jejak{display:block;width:100%;height:auto;flex:none;overflow:visible}
-/* posisi foto beranda */
-.bg[style*="90%"]{height:auto;top:-22%}
-.bottom{gap:10px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-.big{font-size:36px;line-height:1.15}
-nav button{min-height:40px}
-.trail{position:absolute;top:104px;left:24px;right:24px;text-shadow:0 1px 6px #000,0 0 3px #000}
-.trail .jejak{filter:drop-shadow(0 1px 3px #000a)}
-.trail p{margin:4px 0 0;font-size:13px;font-weight:700}
-/* beranda: tanpa kotak, foto penuh */
-.home .bg[style]{height:100%;top:0}
-.home .fade{background:linear-gradient(#000a,#0006 18%,transparent 34%)!important}
-.home .bottom{text-shadow:0 1px 8px #000,0 0 3px #000}
-.home .bottom>button{text-shadow:none;box-shadow:0 4px 14px #0006}
-.home nav{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
-.home nav button{text-shadow:inherit}
-.home nav button.on{background:none;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:9px}
-.home .sheet{text-shadow:none}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
-.kartu{background:#103e46e6;border-radius:16px;padding:12px;font-size:12px}
-.kartu b{display:block;font-size:17px;margin-top:4px}
-.grafik{display:flex;align-items:flex-end;gap:2px;height:110px;background:#103e46e6;border-radius:16px;padding:10px;flex:none}
-.grafik i{flex:1;background:#FFC65C;border-radius:2px 2px 0 0;min-height:1px}
-nav button{padding:0 4px}
-input[type=date],.panel input[type=date]{height:52px;padding:0;line-height:50px;text-align:center}
-input[type=date]::-webkit-date-and-time-value{margin:0;height:50px;line-height:50px;text-align:center}
-/* gaya kaca transparan */
-.lembar:not(.home) .fade{background:linear-gradient(#0001,#0004 40%,#0008)!important}
-.bottom{text-shadow:0 1px 4px #000c}
-.kartu,.grafik,.bottom input,.bottom input[type=date],.bottom button,.home .bottom>button,.panel{
-background:rgba(6,28,32,.38)!important;color:#fff!important;border:1px solid #ffffff40;
--webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color-scheme:dark;box-shadow:none}
-.bottom button,.home .bottom>button{background:rgba(255,255,255,.22)!important;border-color:#ffffff80;text-shadow:0 1px 4px #000c}
-.bottom nav{background:rgba(6,28,32,.38);border:1px solid #ffffff40;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.bottom nav button{background:transparent!important;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
-.bottom nav button.on{background:rgba(255,255,255,.25)!important;text-decoration:none}
-.bottom .tutup{background:transparent!important;border:0}
-.sheet{background:#0003}
-/* sticky stacking cards */
-#app{overflow-x:hidden;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
-.lembar{position:sticky;top:0;height:100%;overflow:hidden;border-radius:28px 28px 0 0;box-shadow:0 -12px 30px #000a;transform-origin:50% 0;background:#0C333B}
-.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.atur .foto{object-position:50% 100%;filter:hue-rotate(150deg)}
-.lembar .bottom{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-#menu{position:fixed;z-index:4;left:50%;transform:translateX(-50%);width:calc(100% - 48px);max-width:382px;bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(6,28,32,.55);border:1px solid #ffffff40;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#menu button{background:transparent;color:#fff;padding:0 4px}
-#menu button.on{background:#ffffff40}
+.panel{width:100%;max-width:430px;background:var(--krem);border-radius:24px 24px 0 0;padding:22px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+@media(max-height:720px){#app{--atas:196px}header h1{font-size:30px}.judul{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.lembar{transition:none}}
 </style>
 </head>
 <body>
@@ -134,12 +89,6 @@ function hitung(){
   return {now,today,bulan,total,hari,harian:Math.max(0,TARGET-sebelum)/hari};
 }
 
-const scene=(warna,img,pos,isi)=>{
-  document.getElementById('app').style.background=warna;
-  document.body.style.background=warna;
-  return `<img class="bg" src="${img}" style="object-position:50% ${pos}%" alt="">
-<div class="fade" style="background:linear-gradient(transparent 48%,${warna}b3 61%,${warna} 71%)"></div>${isi}`;
-};
 function jejak(p){
   // minimalis: garis putih tipis, titik target, bendera hanya di 100%
   const X=v=>16+v*3.04, Y=v=>44;
@@ -160,50 +109,61 @@ ${p>=100
 <circle cx="4" cy="-34" r="5.5" fill="#fff" stroke="none"/>
 </g></svg>`;
 }
-const nav=()=>`<nav>${[['home','Beranda'],['dash','Dashboard'],['riwayat','Riwayat'],['libur','Atur']].map(([k,v])=>`<button class="${page===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}</nav>`;
-
 const HAL=['home','dash','riwayat','libur'];
 const NAMA=['Beranda','Dashboard','Riwayat','Atur'];
+const WARNA=['#f8f3e9','#f3c9c9','#dccdae','#c5d5bd'];
+const X=['5%','62%','34%','19%'];
 function render(){
   const h=hitung(), persen=Math.min(100,h.total/TARGET*100), app=document.getElementById('app');
-  app.className='';
-  app.style.background=document.body.style.background='#0C333B';
   const tgl=t=>t.split('-').reverse().join('/');
   const rows=Object.keys(data.jual).filter(t=>t.startsWith(h.bulan)).sort().reverse()
     .map(t=>`<div class="row"><span>${tgl(t)}</span><b>${rp(data.jual[t])}</b></div>`).join('');
   const list=Object.keys(data.libur).filter(t=>t.startsWith(h.bulan)).sort()
     .map(t=>`<div class="row"><span>${tgl(t)}</span><button style="width:auto" onclick="hapus('${t}')">Hapus</button></div>`).join('');
-  const lembar=(img,isi,kelas='',atas='')=>`<section class="lembar ${kelas}"><img class="foto" src="${img}" alt=""><div class="fade"></div>${atas}<div class="bottom">${isi}</div></section>`;
   const tanggal=h.now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
-  const atas=`<header><h1>Waypoint</h1><b>${tanggal}</b></header><div class="trail">${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></div>`;
   const beranda=data.libur[h.today]
-    ? lembar(FOTO.libur,`<h1>Hari ini libur</h1><p>Istirahat dulu. Target dibagi ke hari kerja yang tersisa.</p>`)
-    : lembar(FOTO.beranda,(h.total>=TARGET?`<div class="big">Target tercapai!</div><div class="info">${rp(h.total)} bulan ini sudah terkumpul.</div>`
-      :`<div><b>Target hari ini</b><div class="big">${rp(h.harian)}</div></div><div class="info">Sisa target <b>${rp(Math.max(0,TARGET-h.total))}</b></div>`)
-      +`<button onclick="sheet(true)">+ Isi penjualan</button>`,'home',atas);
-  app.innerHTML=beranda
-    +lembar(FOTO.tercapai,dashboard(h))
-    +lembar(FOTO.libur,`<h1>Riwayat</h1><div class="list">${rows||'Belum ada penjualan bulan ini.'}</div><b>Total ${rp(h.total)}</b>`)
-    +lembar(FOTO.beranda,`<h1>Atur</h1><label for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button onclick="simpanTarget()">Simpan target</button><b>Hari libur</b><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tambah libur</button><div class="list">${list||'Isi jadwal libur minggu ini.'}</div>`,'atur')
+    ? `<h2 class="judul">Libur</h2><p>Istirahat dulu. Target dibagi ke hari kerja yang tersisa.</p>`
+    : (h.total>=TARGET
+      ? `<h2 class="judul">Tercapai!</h2><div class="baris">${rp(h.total)} bulan ini</div>`
+      : `<h2 class="judul">Hari ini</h2><span class="label">Target hari ini</span><div class="big">${rp(h.harian)}</div>
+<div class="baris"><span>Sisa target</span><b>${rp(Math.max(0,TARGET-h.total))}</b></div>
+<div class="baris"><span>Hari kerja tersisa</span><b>${h.hari}</b></div>
+<div class="bar"><i style="width:${persen}%"></i></div><span class="label">${Math.floor(persen)}% tercapai</span>`)
+      +`<button class="utama" onclick="sheet(true)">+ Isi penjualan</button>`;
+  const isi=[beranda,
+    dashboard(h),
+    `<h2 class="judul">Riwayat</h2><div>${rows||'Belum ada penjualan bulan ini.'}</div><b>Total ${rp(h.total)}</b>`,
+    `<h2 class="judul">Atur</h2><label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div>`];
+  app.innerHTML=`<img class="foto" alt=""><div class="kabut"></div>
+<header><h1>Waypoint</h1><p>${tanggal}</p>${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></header>`
+    +HAL.map((k,i)=>`<section class="lembar" style="--warna:${WARNA[i]};--x:${X[i]}"><div class="badan"><div class="isi">${isi[i]}</div></div><button class="lidah" onclick="go('${k}')">${NAMA[i]}</button></section>`).join('')
     +`<nav id="menu">${HAL.map((k,i)=>`<button onclick="go('${k}')">${NAMA[i]}</button>`).join('')}</nav>
     <div class="sheet" id="sheet" onclick="if(event.target===this)sheet(false)"><div class="panel">
     <h2 style="margin:0">Isi penjualan</h2>
     <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${h.today}">
     <label for="nom">Total penjualan (Rp)</label><input id="nom" inputmode="numeric" placeholder="0">
-    <button onclick="isiJual()">Simpan</button><button class="tutup" onclick="sheet(false)">Batal</button></div></div>`;
-  app.scrollTop=HAL.indexOf(page)*app.clientHeight;
-  app.onscroll=tumpuk; tumpuk();
+    <button class="utama" onclick="isiJual()">Simpan</button><button onclick="sheet(false)">Batal</button></div></div>`;
+  tumpuk();
 }
-// lembar yang tertimpa mengecil dan meredup
+// susun ulang tumpukan: halaman aktif paling depan
 function tumpuk(){
-  const app=document.getElementById('app'), p=app.scrollTop/app.clientHeight;
+  const app=document.getElementById('app'), a=HAL.indexOf(page), h=hitung();
   app.querySelectorAll('.lembar').forEach((el,i)=>{
-    const t=Math.max(0,Math.min(1,p-i));
-    el.style.transform=`scale(${1-.08*t})`; el.style.filter=t?`brightness(${1-.45*t})`:'';
+    const d=(i-a+4)%4;
+    el.style.setProperty('--d',d); el.classList.toggle('depan',!d);
   });
-  page=HAL[Math.max(0,Math.min(3,Math.round(p)))];
-  app.querySelectorAll('#menu button').forEach((el,i)=>el.classList.toggle('on',HAL[i]===page));
+  app.querySelectorAll('#menu button').forEach((el,i)=>el.classList.toggle('on',i===a));
+  app.querySelector('.foto').src=data.libur[h.today]||page==='riwayat'?FOTO.libur:page==='dash'?FOTO.tercapai:FOTO.beranda;
 }
+// geser kiri/kanan untuk pindah kartu
+let sx=0,sy=0;
+const wadah=document.getElementById('app');
+wadah.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+wadah.addEventListener('touchend',e=>{
+  if(e.target.closest('.sheet,input'))return;
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)) go(HAL[(HAL.indexOf(page)+(dx<0?1:3))%4]);
+},{passive:true});
 function dashboard(h){
   const isian=Object.entries(data.jual).filter(([t])=>t.startsWith(h.bulan)&&t<=h.today);
   const rata=isian.length?h.total/isian.length:0;
@@ -216,7 +176,7 @@ function dashboard(h){
     batang+=`<i style="height:${n/maks*100}%" title="Tgl ${i}: ${rp(n)}"></i>`;
   }
   const k=(j,v)=>`<div class="kartu">${j}<b>${v}</b></div>`;
-  return `<h1>Dashboard</h1><div class="grid">
+  return `<h2 class="judul" style="font-size:28px">Dashboard</h2><div class="grid">
   ${k('Total bulan ini',rp(h.total))}${k('Capaian target',Math.floor(h.total/TARGET*100)+'%')}
   ${k('Sisa target',rp(Math.max(0,TARGET-h.total)))}${k('Perlu per hari',rp(h.harian))}
   ${k('Rata-rata per hari terisi',rp(rata))}${k('Proyeksi akhir bulan',rp(h.total+rata*sisaHari))}
@@ -224,7 +184,7 @@ function dashboard(h){
   </div><b>Penjualan harian, tgl 1–${h.now.getDate()}</b><div class="grafik">${batang}</div>`;
 }
 function sheet(buka){document.getElementById('sheet').classList.toggle('buka',buka)}
-function go(p){const a=document.getElementById('app');a.scrollTo({top:HAL.indexOf(p)*a.clientHeight,behavior:'smooth'})}
+function go(p){page=p;tumpuk()}
 function isiJual(){
   const t=document.getElementById('tgl').value, v=document.getElementById('nom').value.replace(/\D/g,'');
   if(!t||!v) return alert('Isi tanggal dan total penjualan');
