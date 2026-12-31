@@ -27,6 +27,13 @@ nav button{background:transparent;color:#fff}
 nav button.on{background:#fff;color:#24150F}
 .list{max-height:280px;overflow:auto}
 .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff33}
+
+/* foto menyatu dengan panel bergelombang */
+#app{height:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.bg{position:relative;display:block;width:100%;height:58vh;min-height:360px;flex:none}
+.wave{position:relative;display:block;width:100%;height:90px;margin-top:-89px;flex:none}
+.bottom{position:relative;max-height:none;overflow:visible;flex:1;padding-top:4px}
+h1{line-height:1.15}
 </style>
 </head>
 <body>
@@ -53,10 +60,15 @@ function hitung(){
   return {now,today,bulan,total,hari,harian:Math.max(0,TARGET-sebelum)/hari};
 }
 
-const scene=(warna,img,pos,isi)=>`<div style="position:absolute;inset:0;background:${warna}"></div>
-<img class="bg" src="${img}" style="object-position:50% ${pos}%" alt="" onerror="this.remove()">
-<div class="fade" style="background:linear-gradient(transparent 38%,${warna}d9 54%,${warna} 62%)"></div>${isi}`;
-
+const scene=(warna,img,pos,isi)=>{
+  document.getElementById('app').style.background=warna;
+  document.body.style.background=warna;
+  return `<img class="bg" src="${img}" style="object-position:50% ${pos}%" alt="" onerror="this.style.visibility='hidden'">
+<svg class="wave" viewBox="0 0 390 90" preserveAspectRatio="none" aria-hidden="true">
+<path fill="${warna}" opacity=".45" d="M0 30C60 5 120 55 200 35S330 0 390 22V90H0Z"/>
+<path fill="${warna}" opacity=".75" d="M0 52C70 30 130 72 215 55S340 28 390 46V90H0Z"/>
+<path fill="${warna}" d="M0 72C80 52 140 90 230 74S340 56 390 66V90H0Z"/></svg>${isi}`;
+};
 const nav=()=>`<nav>${[['home','Beranda'],['riwayat','Riwayat'],['libur','Libur']].map(([k,v])=>`<button class="${page===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}</nav>`;
 
 function render(){
