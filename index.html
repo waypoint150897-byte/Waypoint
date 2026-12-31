@@ -256,7 +256,7 @@ function render(){
   const isi=[beranda,
     dashboard(h),
     `<h2 class="judul">Riwayat</h2><input type="month" aria-label="Pilih bulan" value="${bln}" onchange="BLN=this.value;render()"><div>${rows||'Belum ada penjualan di bulan ini.'}</div><b>Total ${rp(hariBln.reduce((a,t)=>a+data.jual[t],0))}</b>`,
-    `<h2 class="judul">Atur</h2><label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div><button onclick="keluar()">Keluar akun</button>`];
+    `<h2 class="judul">Atur</h2><label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div><span class="label">Foto latar</span><button type="button" onclick="pilihLatar()">Ganti foto</button>${LATAR?'<button type="button" onclick="hapusLatar()">Hapus foto</button>':''}<button onclick="keluar()">Keluar akun</button>`];
   app.innerHTML=`<img class="foto" alt=""><div class="kabut"></div>
 <div class="melayang">${data.libur[h.today]?'<b>OFF DAY</b><span>Selamat istirahat</span>':`<span>KURANG HARI INI</span><b>${rp(kurang)}</b>`}</div>
 <header><h1><span class="akun">${profil()}<button type="button" class="nama" onclick="gantiNama()" aria-label="Ganti nama">${amankan(NAMAKU)} ✎</button></span>Waypoint</h1><p>${tanggal}</p>${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></header>`
@@ -377,13 +377,57 @@ function hapusJual(){
   const t=document.getElementById('tgl').value;
   if(confirm('Hapus total penjualan '+t.split('-').reverse().join('/')+'?'))kirim(async()=>cek(await db.from('daily_sales').delete().eq('sold_on',t)));
 }
-if(db)db.auth.onAuthStateChange(()=>setTimeout(ambilNama,0));
+if(db)db.auth.onAuthStateChange(()=>setTimeout(()=>{ambilNama();muatLatar()},0));
+// foto latar pilihan sendiri, disimpan di Supabase Storage
+let LATAR='', sudahMuatLatar=false;
+async function jalurLatar(){
+  const u=(await db.auth.getSession()).data.session?.user.id;
+  return u?u+'/latar.jpg':null;
+}
+function pakaiLatar(blob){
+  if(LATAR)URL.revokeObjectURL(LATAR);
+  LATAR=blob?URL.createObjectURL(blob):'';
+  gantiGambar();
+}
+async function muatLatar(){
+  if(sudahMuatLatar)return;
+  const p=await jalurLatar(); if(!p)return;
+  sudahMuatLatar=true;
+  const r=await db.storage.from('latar').download(p+'?t='+Date.now());
+  if(r.data){pakaiLatar(r.data);if(document.querySelector('#app .melayang'))render()}
+}
+function pilihLatar(){
+  const i=document.createElement('input');
+  i.type='file';i.accept='image/*';
+  i.onchange=async()=>{
+    const f=i.files[0]; if(!f)return;
+    try{
+      const img=new Image(), url=URL.createObjectURL(f);
+      img.src=url; await img.decode();
+      const k=Math.min(1,1600/Math.max(img.width,img.height)), c=document.createElement('canvas');
+      c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
+      const r=await db.storage.from('latar').upload(await jalurLatar(),blob,{upsert:true,contentType:'image/jpeg'});
+      if(r.error)throw r.error;
+      pakaiLatar(blob);render();
+    }catch(e){alert('Foto gagal disimpan: '+e.message)}
+  };
+  i.click();
+}
+async function hapusLatar(){
+  if(!confirm('Hapus foto latar?'))return;
+  const r=await db.storage.from('latar').remove([await jalurLatar()]);
+  if(r.error)return alert('Gagal menghapus: '+r.error.message);
+  pakaiLatar(null);render();
+}
 // gambar latar berganti tiap menit, tiap tab mulai dari gambar berbeda
 function gantiGambar(){
   const el=document.querySelector('#app .foto'); if(!el)return;
   const list=[FOTO.beranda,FOTO.tercapai,FOTO.libur,FOTO.atur,...FOTO.tambahan];
   const tab=Math.max(0,['home','dash','riwayat','libur'].indexOf(page));
-  const src=list[(Math.floor(Date.now()/60000)+tab)%list.length];
+  const src=LATAR||list[(Math.floor(Date.now()/60000)+tab)%list.length];
   if(el.getAttribute('src')!==src)el.src=src;
 }
 setInterval(gantiGambar,1000);
