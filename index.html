@@ -107,7 +107,7 @@ const scene=(warna,img,pos,isi)=>{
 };
 function jejak(p){
   // tanjakan landai: kurva dari kiri bawah ke bendera kanan atas
-  const P=[[18,80],[120,80],[200,34],[314,34]], t=p/100;
+  const P=[[18,80],[110,80],[190,34],[292,34]], t=p/100;
   const mix=(a,b)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
   const a=mix(P[0],P[1]), b=mix(P[1],P[2]), c=mix(P[2],P[3]), d=mix(a,b), e=mix(b,c), v=mix(d,e);
   const sudut=Math.atan2(e[1]-d[1],e[0]-d[0])*180/Math.PI;
@@ -127,16 +127,15 @@ const nav=()=>`<nav>${[['home','Beranda'],['riwayat','Riwayat'],['libur','Atur']
 function render(){
   const h=hitung(), persen=Math.min(100,h.total/TARGET*100);
   const app=document.getElementById('app');
-  app.className=page==='home'&&!data.libur[h.today]&&h.total<TARGET?'home':'';
+  app.className=page==='home'&&!data.libur[h.today]?'home':'';
   if(page==='home'&&data.libur[h.today]){
     app.innerHTML=scene('#0F2417',FOTO.libur,80,`<div class="bottom"><h1>Hari ini libur</h1><p>Istirahat dulu. Target dibagi ke hari kerja yang tersisa.</p>${nav()}</div>`);
-  }else if(page==='home'&&h.total>=TARGET){
-    app.innerHTML=scene('#24403F',FOTO.tercapai,30,`<div class="bottom"><h1>Target tercapai!</h1><p>${rp(h.total)} bulan ini sudah terkumpul.</p>${nav()}</div>`);
-  }else{
+    }else{
     let isi;
     if(page==='home'){
-      isi=`<div><b>Target hari ini</b><div class="big">${rp(h.harian)}</div></div>
-      <div class="info">Sisa target <b>${rp(Math.max(0,TARGET-h.total))}</b></div>
+      isi=`${h.total>=TARGET?`<div><div class="big">Target tercapai!</div></div>
+      <div class="info">${rp(h.total)} bulan ini sudah terkumpul.</div>`:`<div><b>Target hari ini</b><div class="big">${rp(h.harian)}</div></div>
+      <div class="info">Sisa target <b>${rp(Math.max(0,TARGET-h.total))}</b></div>`}
       <button onclick="sheet(true)">+ Isi penjualan</button>
       <div class="sheet" id="sheet" onclick="if(event.target===this)sheet(false)"><div class="panel">
       <h2 style="margin:0">Isi penjualan</h2>
