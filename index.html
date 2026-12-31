@@ -164,7 +164,7 @@ const db=window.supabase&&supabase.createClient('https://ebdyorzoyzayqlbkkxhb.su
 const cek=r=>{if(r.error)throw r.error;return r.data};
 async function muat(){
   const bln1=iso(new Date()).slice(0,7)+'-01';
-  const [j,l,t,p]=await Promise.all([db.from('daily_sales').select('sold_on,total').order('sold_on',{ascending:false}),db.from('days_off').select('off_on').order('off_on',{ascending:false}),db.from('settings').select('target,foto'),db.from('buyers').select('bought_on,phone').gte('bought_on',bln1)]);
+  const [j,l,t,p]=await Promise.all([db.from('daily_sales').select('sold_on,total').order('sold_on',{ascending:false}),db.from('days_off').select('off_on').order('off_on',{ascending:false}),db.from('settings').select('target,foto'),db.from('buyers').select('bought_on,name,phone').gte('bought_on',bln1)]);
   data={jual:Object.fromEntries(cek(j).map(r=>[r.sold_on,Number(r.total)])),libur:Object.fromEntries(cek(l).map(r=>[r.off_on,true])),beli:cek(p)};
   if(cek(t).length){TARGET=Number(t.data[0].target);const p=t.data[0].foto||'';FOTOKU=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)?p:''}
 }
@@ -299,6 +299,10 @@ function pembeli(bulan){
   const d=data.beli.filter(b=>b.bought_on.startsWith(bulan));
   return [d.length,new Set(d.map(b=>b.phone.replace(/\D/g,'').replace(/^62/,'0'))).size];
 }
+function daftarBeli(bulan){
+  return data.beli.filter(b=>b.bought_on.startsWith(bulan)).sort((a,b)=>b.bought_on.localeCompare(a.bought_on))
+    .map(b=>`<div class="row"><span>${amankan(b.name)}<br>${amankan(b.phone)}</span><b>${b.bought_on.split('-').reverse().join('/')}</b></div>`).join('')||'Belum ada pembeli bulan ini.';
+}
 function dashboard(h){
   const isian=Object.entries(data.jual).filter(([t])=>t.startsWith(h.bulan)&&t<=h.today);
   const rata=isian.length?h.total/isian.length:0;
@@ -316,7 +320,7 @@ function dashboard(h){
   ${k('Sisa target',rp(Math.max(0,TARGET-h.total)))}${k('Perlu per hari',rp(h.harian))}
   ${k('Rata-rata per hari terisi',rp(rata))}${k('Proyeksi akhir bulan',rp(h.total+rata*sisaHari))}
   ${k('Hari terbaik',terbaik[1]?terbaik[0].slice(8)+'/'+terbaik[0].slice(5,7)+' · '+rp(terbaik[1]):'-')}${k('Sisa hari kerja',h.hari)}
-  </div><b>Penjualan harian, tgl 1–${h.now.getDate()}</b><div class="grafik">${batang}</div>`;
+  </div><b>Penjualan harian, tgl 1–${h.now.getDate()}</b><div class="grafik">${batang}</div><b>Daftar pembeli bulan ini</b><div id="dbeli">${daftarBeli(h.bulan)}</div>`;
 }
 function sheet(buka,t){
   document.getElementById('sheet').classList.toggle('buka',buka);
@@ -350,6 +354,7 @@ async function isiForm(){
       if(i>=0)data.beli.splice(i,1);
       const [n,u]=pembeli(iso(new Date()).slice(0,7));
       document.getElementById('nbeli').textContent=n;document.getElementById('nunik').textContent=u;
+      document.getElementById('dbeli').innerHTML=daftarBeli(iso(new Date()).slice(0,7));
     };
     baris.append(nama,x); lama.append(baris);
   }
