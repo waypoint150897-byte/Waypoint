@@ -101,6 +101,9 @@ header h1{font-family:'Archivo Black',sans-serif!important;font-weight:400!impor
 .lembar.depan .lidah{background:#12454c;color:#FFC65C!important}
 .big{font-size:46px}.big.lunas{color:#FFC65C}
 .row[onclick]{cursor:pointer;padding:15px 0}
+.melayang{position:absolute;left:0;right:0;top:40%;text-align:center;color:#fff;font-weight:600;text-shadow:0 2px 8px #000,0 0 3px #000;pointer-events:none}
+.melayang span{display:block;color:#FFC65C;font-size:13px}.melayang b{display:block;font:800 52px 'Bricolage Grotesque',sans-serif;margin-top:4px}
+#app.buka .melayang{display:none}
 </style>
 </head>
 <body>
@@ -191,6 +194,7 @@ function render(){
     `<h2 class="judul">Riwayat</h2><input type="month" aria-label="Pilih bulan" value="${bln}" onchange="BLN=this.value;render()"><div>${rows||'Belum ada penjualan di bulan ini.'}</div><b>Total ${rp(hariBln.reduce((a,t)=>a+data.jual[t],0))}</b>`,
     `<h2 class="judul">Atur</h2><label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div><button onclick="keluar()">Keluar akun</button>`];
   app.innerHTML=`<img class="foto" alt=""><div class="kabut"></div>
+<div class="melayang">${data.libur[h.today]?'<b>Libur</b>':`<span>KURANG HARI INI</span><b>${rp(kurang)}</b>`}</div>
 <header><h1>Waypoint</h1><p>${tanggal}</p>${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></header>`
     +HAL.map((k,i)=>`<section class="lembar" style="--warna:${WARNA[i]};--x:${X[i]}"><div class="badan""><div class="isi">${isi[i].replace('</h2>',`</h2><div class="ringkas">${ringkas[i]}</div>`)}</div></div><button class="lidah" onclick="go('${k}')">${NAMA[i]}</button></section>`).join('')
     +`
