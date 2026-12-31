@@ -140,6 +140,10 @@ header h1{color:var(--kuning)!important;text-shadow:3px 3px 0 var(--permen),6px 
 :focus-visible{outline:3px solid var(--permen);outline-offset:2px}
 .akun{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:64px}
 .nama{background:none;border:0;padding:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 11px/1.3 'Fredoka',sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+/* sambungan tab aktif dengan kartu */
+.lembar.depan .lidah{height:43px!important;box-shadow:none}
+.lembar:nth-of-type(1).depan .badan{border-top-left-radius:0}
+.lembar:nth-of-type(4).depan .badan{border-top-right-radius:0}
 </style>
 </head>
 <body>
@@ -252,7 +256,7 @@ function render(){
 <div class="baris"><span>Sisa target</span><b>${rp(Math.max(0,TARGET-h.total))}</b></div>
 <div class="bar"><i style="width:${persen}%"></i></div><span class="label">${Math.floor(persen)}% tercapai</span>`)
       +`<button class="utama" onclick="sheet(true)">+ Isi penjualan</button>`;
-  const ringkas=[data.libur[h.today]?'Hari ini off day':h.total>=TARGET?'Target bulan ini tercapai':'Kurang hari ini '+rp(kurang),
+  const ringkas=[data.libur[h.today]?'Istirahat dulu sambil ngopi':h.total>=TARGET?'Target bulan ini tercapai':'Kurang hari ini '+rp(kurang),
     'Total '+rp(h.total),Object.keys(data.jual).filter(t=>t.startsWith(h.bulan)).length+' hari terisi','Target '+rp(TARGET)];
   const isi=[beranda,
     dashboard(h),
