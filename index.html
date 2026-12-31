@@ -379,7 +379,7 @@ function hapusJual(){
 }
 if(db)db.auth.onAuthStateChange(()=>setTimeout(()=>{ambilNama();muatLatar()},0));
 // foto latar pilihan sendiri, disimpan di Supabase Storage
-let LATAR=[], sudahMuatLatar=false;
+let LATAR=[], sudahMuatLatar=false, BUKAFOTO=false;
 async function folderLatar(){return (await db.auth.getSession()).data.session?.user.id}
 async function muatLatar(){
   if(sudahMuatLatar)return;
@@ -395,7 +395,9 @@ async function muatLatar(){
   if(LATAR.length){gantiGambar();if(document.querySelector('#app .melayang'))render()}
 }
 function daftarLatar(){
-  return LATAR.length?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+LATAR.map((f,i)=>`<div style="text-align:center"><img src="${f.url}" alt="Foto ${i+1}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px"><button type="button" onclick="hapusLatar(${i})">Hapus</button></div>`).join('')+'</div>':'';
+  if(!LATAR.length)return '';
+  const t=`<button type="button" onclick="BUKAFOTO=!BUKAFOTO;render()">${BUKAFOTO?'Sembunyikan foto':'Lihat foto ('+LATAR.length+')'}</button>`;
+  return t+(BUKAFOTO?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+LATAR.map((f,i)=>`<div style="text-align:center"><img src="${f.url}" alt="Foto ${i+1}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px"><button type="button" onclick="hapusLatar(${i})">Hapus</button></div>`).join('')+'</div>':'');
 }
 async function kecilkan(f){
   const img=new Image(), url=URL.createObjectURL(f);
