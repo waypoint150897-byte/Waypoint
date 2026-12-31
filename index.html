@@ -159,7 +159,7 @@ function render(){
   const h=hitung(), persen=Math.min(100,h.total/TARGET*100), app=document.getElementById('app');
   const tgl=t=>t.split('-').reverse().join('/');
   const rows=Object.keys(data.jual).filter(t=>t.startsWith(h.bulan)).sort().reverse()
-    .map(t=>`<div class="row"><span>${tgl(t)}</span><b>${rp(data.jual[t])}</b></div>`).join('');
+    .map(t=>`<div class="row"><span>${tgl(t)}</span><b>${rp(data.jual[t])}</b><button style="width:auto" onclick="sheet(true,'${t}')">Ubah</button></div>`).join('');
   const list=Object.keys(data.libur).filter(t=>t.startsWith(h.bulan)).sort()
     .map(t=>`<div class="row"><span>${tgl(t)}</span><button style="width:auto" onclick="hapus('${t}')">Hapus</button></div>`).join('');
   const tanggal=h.now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
@@ -171,7 +171,7 @@ function render(){
 <div class="baris"><span>Sisa target</span><b>${rp(Math.max(0,TARGET-h.total))}</b></div>
 <div class="baris"><span>Hari kerja tersisa</span><b>${h.hari}</b></div>
 <div class="bar"><i style="width:${persen}%"></i></div><span class="label">${Math.floor(persen)}% tercapai</span>`)
-      +`<button class="utama" onclick="sheet(true)">+ Isi penjualan</button>`;
+      +`<button class="utama" onclick="sheet(true)">${data.jual[h.today]!==undefined?'Ubah penjualan hari ini':'+ Isi penjualan'}</button>`;
   const ringkas=[data.libur[h.today]?'Hari ini libur':h.total>=TARGET?'Target bulan ini tercapai':'Target hari ini '+rp(h.harian),
     'Total '+rp(h.total),Object.keys(data.jual).filter(t=>t.startsWith(h.bulan)).length+' hari terisi','Target '+rp(TARGET)];
   const isi=[beranda,
@@ -184,10 +184,11 @@ function render(){
     +`
     <div class="sheet" id="sheet" onclick="if(event.target===this)sheet(false)"><div class="panel">
     <h2 style="margin:0">Isi penjualan</h2>
-    <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${h.today}">
+    <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${h.today}" onchange="isiForm()">
     <label for="nom">Total penjualan (Rp)</label><input id="nom" inputmode="numeric" placeholder="0">
     <label>Pembeli (boleh kosong)</label><div id="daftar"><div class="beli"><input placeholder="Nama" aria-label="Nama pembeli"><input placeholder="No HP" inputmode="tel" aria-label="No HP"></div></div>
     <button onclick="tambahPembeli()">+ Pembeli lain</button>
+    <div id="lama"></div><button id="buang" onclick="hapusJual()">Hapus penjualan tanggal ini</button>
     <button class="utama" onclick="isiJual()">Simpan</button><button onclick="sheet(false)">Batal</button></div></div>`;
   tumpuk();
 }
@@ -232,7 +233,38 @@ function dashboard(h){
   ${k('Hari terbaik',terbaik[1]?terbaik[0].slice(8)+'/'+terbaik[0].slice(5,7)+' · '+rp(terbaik[1]):'-')}${k('Sisa hari kerja',h.hari)}
   </div><b>Penjualan harian, tgl 1–${h.now.getDate()}</b><div class="grafik">${batang}</div>`;
 }
-function sheet(buka){document.getElementById('sheet').classList.toggle('buka',buka)}
+function sheet(buka,t){
+  document.getElementById('sheet').classList.toggle('buka',buka);
+  if(!buka)return;
+  document.getElementById('tgl').value=t||iso(new Date());
+  isiForm();
+}
+// tampilkan isian yang sudah tersimpan untuk tanggal terpilih
+async function isiForm(){
+  const t=document.getElementById('tgl').value, lama=document.getElementById('lama'), ada=data.jual[t]!==undefined;
+  document.getElementById('nom').value=ada?data.jual[t].toLocaleString('id-ID'):'';
+  document.getElementById('buang').hidden=!ada;
+  lama.textContent='';
+  if(!t)return;
+  const r=await db.from('buyers').select('name,phone').eq('bought_on',t);
+  if(r.error||document.getElementById('tgl').value!==t)return;
+  lama.textContent='';
+  for(const b of r.data){
+    const baris=document.createElement('div'), nama=document.createElement('span'), x=document.createElement('button');
+    baris.className='row'; nama.textContent=b.name+' · '+b.phone; x.textContent='Hapus'; x.style.width='auto';
+    x.onclick=async()=>{
+      if(!confirm('Hapus pembeli '+b.name+'?'))return;
+      const h=await db.from('buyers').delete().match({bought_on:t,name:b.name,phone:b.phone});
+      if(h.error)return alert('Gagal: '+h.error.message);
+      baris.remove();
+    };
+    baris.append(nama,x); lama.append(baris);
+  }
+}
+function hapusJual(){
+  const t=document.getElementById('tgl').value;
+  if(confirm('Hapus total penjualan '+t.split('-').reverse().join('/')+'?'))kirim(async()=>cek(await db.from('daily_sales').delete().eq('sold_on',t)));
+}
 function go(p){const a=document.getElementById('app');if(p===page)a.classList.toggle('buka');page=p;a.querySelectorAll('.isi').forEach(el=>el.scrollTop=0);tumpuk()}
 function tambahPembeli(){const d=document.getElementById('daftar'),r=d.firstElementChild.cloneNode(true);r.querySelectorAll('input').forEach(i=>i.value='');d.append(r)}
 let sibuk=false;
