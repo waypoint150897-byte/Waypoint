@@ -83,7 +83,7 @@ nav button{padding:0 4px}
 input[type=date],.panel input[type=date]{height:52px;padding:0;line-height:50px;text-align:center}
 input[type=date]::-webkit-date-and-time-value{margin:0;height:50px;line-height:50px;text-align:center}
 /* gaya kaca transparan */
-#app:not(.home) .fade{background:linear-gradient(#0001,#0004 40%,#0008)!important}
+.lembar:not(.home) .fade{background:linear-gradient(#0001,#0004 40%,#0008)!important}
 .bottom{text-shadow:0 1px 4px #000c}
 .kartu,.grafik,.bottom input,.bottom input[type=date],.bottom button,.home .bottom>button,.panel{
 background:rgba(6,28,32,.38)!important;color:#fff!important;border:1px solid #ffffff40;
@@ -94,6 +94,15 @@ background:rgba(6,28,32,.38)!important;color:#fff!important;border:1px solid #ff
 .bottom nav button.on{background:rgba(255,255,255,.25)!important;text-decoration:none}
 .bottom .tutup{background:transparent!important;border:0}
 .sheet{background:#0003}
+/* sticky stacking cards */
+#app{overflow-x:hidden;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.lembar{position:sticky;top:0;height:100%;overflow:hidden;border-radius:28px 28px 0 0;box-shadow:0 -12px 30px #000a;transform-origin:50% 0;background:#0C333B}
+.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.atur .foto{object-position:50% 100%;filter:hue-rotate(150deg)}
+.lembar .bottom{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#menu{position:fixed;z-index:4;left:50%;transform:translateX(-50%);width:calc(100% - 48px);max-width:382px;bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(6,28,32,.55);border:1px solid #ffffff40;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#menu button{background:transparent;color:#fff;padding:0 4px}
+#menu button.on{background:#ffffff40}
 </style>
 </head>
 <body>
@@ -153,39 +162,47 @@ ${p>=100
 }
 const nav=()=>`<nav>${[['home','Beranda'],['dash','Dashboard'],['riwayat','Riwayat'],['libur','Atur']].map(([k,v])=>`<button class="${page===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}</nav>`;
 
+const HAL=['home','dash','riwayat','libur'];
+const NAMA=['Beranda','Dashboard','Riwayat','Atur'];
 function render(){
-  const h=hitung(), persen=Math.min(100,h.total/TARGET*100);
-  const app=document.getElementById('app');
-  app.className=page==='home'&&!data.libur[h.today]?'home':'';
-  if(page==='home'&&data.libur[h.today]){
-    app.innerHTML=scene('#0F2417',FOTO.libur,80,`<div class="bottom"><h1>Hari ini libur</h1><p>Istirahat dulu. Target dibagi ke hari kerja yang tersisa.</p>${nav()}</div>`);
-    }else{
-    let isi;
-    if(page==='home'){
-      isi=`${h.total>=TARGET?`<div><div class="big">Target tercapai!</div></div>
-      <div class="info">${rp(h.total)} bulan ini sudah terkumpul.</div>`:`<div><b>Target hari ini</b><div class="big">${rp(h.harian)}</div></div>
-      <div class="info">Sisa target <b>${rp(Math.max(0,TARGET-h.total))}</b></div>`}
-      <button onclick="sheet(true)">+ Isi penjualan</button>
-      <div class="sheet" id="sheet" onclick="if(event.target===this)sheet(false)"><div class="panel">
-      <h2 style="margin:0">Isi penjualan</h2>
-      <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${h.today}">
-      <label for="nom">Total penjualan (Rp)</label><input id="nom" inputmode="numeric" placeholder="0">
-      <button onclick="isiJual()">Simpan</button><button class="tutup" onclick="sheet(false)">Batal</button></div></div>`;
-    }else if(page==='dash'){
-      isi=dashboard(h);
-    }else if(page==='riwayat'){
-      const rows=Object.keys(data.jual).filter(t=>t.startsWith(h.bulan)).sort().reverse()
-        .map(t=>`<div class="row"><span>${t.split('-').reverse().join('/')}</span><b>${rp(data.jual[t])}</b></div>`).join('');
-      isi=`<h1>Riwayat</h1><div class="list">${rows||'Belum ada penjualan bulan ini.'}</div><b>Total ${rp(h.total)}</b>`;
-    }else{
-      const list=Object.keys(data.libur).filter(t=>t.startsWith(h.bulan)).sort()
-        .map(t=>`<div class="row"><span>${t.split('-').reverse().join('/')}</span><button style="width:auto" onclick="hapus('${t}')">Hapus</button></div>`).join('');
-      isi=`<h1>Atur</h1><label for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}" style="background:#fff;color:#24150F"><button onclick="simpanTarget()">Simpan target</button><b>Hari libur</b><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tambah libur</button><div class="list">${list||'Isi jadwal libur minggu ini.'}</div>`;
-    }
-    const tanggal=h.now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
-    const head=page==='home'?`<header><h1>Waypoint</h1><b>${tanggal}</b></header><div class="trail">${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></div>`:'';
-    app.innerHTML=scene('#0C333B',FOTO.beranda,90,`${head}<div class="bottom">${isi}${nav()}</div>`);
-  }
+  const h=hitung(), persen=Math.min(100,h.total/TARGET*100), app=document.getElementById('app');
+  app.className='';
+  app.style.background=document.body.style.background='#0C333B';
+  const tgl=t=>t.split('-').reverse().join('/');
+  const rows=Object.keys(data.jual).filter(t=>t.startsWith(h.bulan)).sort().reverse()
+    .map(t=>`<div class="row"><span>${tgl(t)}</span><b>${rp(data.jual[t])}</b></div>`).join('');
+  const list=Object.keys(data.libur).filter(t=>t.startsWith(h.bulan)).sort()
+    .map(t=>`<div class="row"><span>${tgl(t)}</span><button style="width:auto" onclick="hapus('${t}')">Hapus</button></div>`).join('');
+  const lembar=(img,isi,kelas='',atas='')=>`<section class="lembar ${kelas}"><img class="foto" src="${img}" alt=""><div class="fade"></div>${atas}<div class="bottom">${isi}</div></section>`;
+  const tanggal=h.now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+  const atas=`<header><h1>Waypoint</h1><b>${tanggal}</b></header><div class="trail">${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></div>`;
+  const beranda=data.libur[h.today]
+    ? lembar(FOTO.libur,`<h1>Hari ini libur</h1><p>Istirahat dulu. Target dibagi ke hari kerja yang tersisa.</p>`)
+    : lembar(FOTO.beranda,(h.total>=TARGET?`<div class="big">Target tercapai!</div><div class="info">${rp(h.total)} bulan ini sudah terkumpul.</div>`
+      :`<div><b>Target hari ini</b><div class="big">${rp(h.harian)}</div></div><div class="info">Sisa target <b>${rp(Math.max(0,TARGET-h.total))}</b></div>`)
+      +`<button onclick="sheet(true)">+ Isi penjualan</button>`,'home',atas);
+  app.innerHTML=beranda
+    +lembar(FOTO.tercapai,dashboard(h))
+    +lembar(FOTO.libur,`<h1>Riwayat</h1><div class="list">${rows||'Belum ada penjualan bulan ini.'}</div><b>Total ${rp(h.total)}</b>`)
+    +lembar(FOTO.beranda,`<h1>Atur</h1><label for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button onclick="simpanTarget()">Simpan target</button><b>Hari libur</b><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tambah libur</button><div class="list">${list||'Isi jadwal libur minggu ini.'}</div>`,'atur')
+    +`<nav id="menu">${HAL.map((k,i)=>`<button onclick="go('${k}')">${NAMA[i]}</button>`).join('')}</nav>
+    <div class="sheet" id="sheet" onclick="if(event.target===this)sheet(false)"><div class="panel">
+    <h2 style="margin:0">Isi penjualan</h2>
+    <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${h.today}">
+    <label for="nom">Total penjualan (Rp)</label><input id="nom" inputmode="numeric" placeholder="0">
+    <button onclick="isiJual()">Simpan</button><button class="tutup" onclick="sheet(false)">Batal</button></div></div>`;
+  app.scrollTop=HAL.indexOf(page)*app.clientHeight;
+  app.onscroll=tumpuk; tumpuk();
+}
+// lembar yang tertimpa mengecil dan meredup
+function tumpuk(){
+  const app=document.getElementById('app'), p=app.scrollTop/app.clientHeight;
+  app.querySelectorAll('.lembar').forEach((el,i)=>{
+    const t=Math.max(0,Math.min(1,p-i));
+    el.style.transform=`scale(${1-.08*t})`; el.style.filter=t?`brightness(${1-.45*t})`:'';
+  });
+  page=HAL[Math.max(0,Math.min(3,Math.round(p)))];
+  app.querySelectorAll('#menu button').forEach((el,i)=>el.classList.toggle('on',HAL[i]===page));
 }
 function dashboard(h){
   const isian=Object.entries(data.jual).filter(([t])=>t.startsWith(h.bulan)&&t<=h.today);
@@ -207,7 +224,7 @@ function dashboard(h){
   </div><b>Penjualan harian, tgl 1–${h.now.getDate()}</b><div class="grafik">${batang}</div>`;
 }
 function sheet(buka){document.getElementById('sheet').classList.toggle('buka',buka)}
-function go(p){page=p;render()}
+function go(p){const a=document.getElementById('app');a.scrollTo({top:HAL.indexOf(p)*a.clientHeight,behavior:'smooth'})}
 function isiJual(){
   const t=document.getElementById('tgl').value, v=document.getElementById('nom').value.replace(/\D/g,'');
   if(!t||!v) return alert('Isi tanggal dan total penjualan');
