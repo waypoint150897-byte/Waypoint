@@ -134,7 +134,8 @@ header h1{color:var(--kuning)!important;text-shadow:3px 3px 0 var(--permen),6px 
 .panel{background:#fff3b0;color:var(--ungu);border:3px solid var(--ungu);border-bottom:0}
 .melayang span{color:var(--kuning)}
 .melayang b{text-shadow:3px 3px 0 var(--permen),0 2px 8px #000a}
-.melayang b.off{color:var(--kuning);text-shadow:3px 3px 0 var(--permen),6px 6px 0 var(--ungu)}
+.melayang .stiker{display:inline-block;background:#fff3b0;border:3px solid var(--ungu);border-radius:18px;padding:10px 28px;transform:rotate(-3deg);box-shadow:4px 4px 0 var(--ungu)}
+.melayang .stiker b{color:var(--ungu);text-shadow:none;margin:0}.melayang .stiker span{color:var(--ungu);text-shadow:none}
 .profil{border-color:var(--kuning);box-shadow:3px 3px 0 var(--permen)}
 :focus-visible{outline:3px solid var(--permen);outline-offset:2px}
 .akun{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:64px}
@@ -258,7 +259,7 @@ function render(){
     `<h2 class="judul">Riwayat</h2><input type="month" aria-label="Pilih bulan" value="${bln}" onchange="BLN=this.value;render()"><div>${rows||'Belum ada penjualan di bulan ini.'}</div><b>Total ${rp(hariBln.reduce((a,t)=>a+data.jual[t],0))}</b>`,
     `<h2 class="judul">Atur</h2><label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div><span class="label">Foto latar</span><button type="button" onclick="pilihLatar()">Tambah foto</button>${daftarLatar()}<button onclick="keluar()">Keluar akun</button>`];
   app.innerHTML=`<img class="foto" alt=""><div class="kabut"></div>
-<div class="melayang">${data.libur[h.today]?'<b class="off">OFF DAY</b><span>Selamat istirahat</span>':`<span>KURANG HARI INI</span><b>${rp(kurang)}</b>`}</div>
+<div class="melayang">${data.libur[h.today]?'<div class="stiker"><b>Off Day</b><span>Selamat istirahat</span></div>':`<span>KURANG HARI INI</span><b>${rp(kurang)}</b>`}</div>
 <header><h1><span class="akun">${profil()}<button type="button" class="nama" onclick="gantiNama()" aria-label="Ganti nama">${amankan(NAMAKU)} ✎</button></span>Waypoint</h1><p>${tanggal}</p>${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></header>`
     +HAL.map((k,i)=>`<section class="lembar" style="--warna:${WARNA[i]};--x:${X[i]}"><div class="badan""><div class="isi">${isi[i].replace('</h2>',`</h2><div class="ringkas">${ringkas[i]}</div>`)}</div></div><button class="lidah" onclick="go('${k}')">${NAMA[i]}</button></section>`).join('')
     +`
