@@ -89,6 +89,7 @@ header h1{font-family:'Archivo Black',sans-serif!important;font-weight:400!impor
 .depan .badan:before{content:"";position:absolute;top:7px;left:50%;margin-left:-22px;width:44px;height:5px;border-radius:3px;background:#fff8}
 .panel{max-height:88%;overflow:auto}.panel>*{flex:none}
 .beli{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.beli input:nth-child(3){grid-column:1/-1}
 .masuk{position:absolute;left:0;right:0;bottom:0}
 /* tab satu baris */
 #app{--atas:80%}#app.buka{--atas:calc(248px + env(safe-area-inset-top))}
@@ -169,7 +170,7 @@ const db=window.supabase&&supabase.createClient('https://ebdyorzoyzayqlbkkxhb.su
 const cek=r=>{if(r.error)throw r.error;return r.data};
 async function muat(){
   const bln1=iso(new Date()).slice(0,7)+'-01';
-  const [j,l,t,p]=await Promise.all([db.from('daily_sales').select('sold_on,total').order('sold_on',{ascending:false}),db.from('days_off').select('off_on').order('off_on',{ascending:false}),db.from('settings').select('target,foto'),db.from('buyers').select('bought_on,name,phone').gte('bought_on',bln1)]);
+  const [j,l,t,p]=await Promise.all([db.from('daily_sales').select('sold_on,total').order('sold_on',{ascending:false}),db.from('days_off').select('off_on').order('off_on',{ascending:false}),db.from('settings').select('target,foto'),db.from('buyers').select('bought_on,name,phone,product').gte('bought_on',bln1)]);
   data={jual:Object.fromEntries(cek(j).map(r=>[r.sold_on,Number(r.total)])),libur:Object.fromEntries(cek(l).map(r=>[r.off_on,true])),beli:cek(p)};
   if(cek(t).length){TARGET=Number(t.data[0].target);const p=t.data[0].foto||'';FOTOKU=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)?p:''}
 }
@@ -271,7 +272,7 @@ function render(){
     <h2 style="margin:0">Isi penjualan</h2>
     <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${h.today}" onchange="isiForm()">
     <b id="sudah"></b><label for="nom" id="lnom"></label><input id="nom" inputmode="numeric" placeholder="0">
-    <label>Pembeli (boleh kosong)</label><div id="daftar"><div class="beli"><input placeholder="Nama" aria-label="Nama pembeli"><input placeholder="No HP" inputmode="tel" aria-label="No HP"></div></div>
+    <label>Pembeli (boleh kosong)</label><div id="daftar"><div class="beli"><input placeholder="Nama" aria-label="Nama pembeli"><input placeholder="No HP" inputmode="tel" aria-label="No HP"><input placeholder="Produk yang dibeli" aria-label="Produk yang dibeli"></div></div>
     <button onclick="tambahPembeli()">+ Pembeli lain</button>
     <div id="lama"></div><button id="buang" onclick="hapusJual()">Hapus penjualan tanggal ini</button>
     <button class="utama" onclick="isiJual()">Simpan</button><button onclick="sheet(false)">Batal</button></div></div>`;
@@ -311,7 +312,7 @@ function daftarBeli(bulan){
   const unik=new Map();
   d.forEach(b=>{const k=b.phone.replace(/\D/g,'').replace(/^62/,'0');if(k&&!unik.has(k))unik.set(k,b.name+' - '+b.phone)});
   return (unik.size?tombol([...unik.values()].join('\n'),'Salin semua'):'')+
-    d.map(b=>`<div class="row" style="align-items:center;gap:8px"><span style="flex:1">${amankan(b.name)}<br>${amankan(b.phone)}</span><b>${b.bought_on.split('-').reverse().join('/')}</b>${b.phone?tombol(b.phone,'Salin'):''}</div>`).join('');
+    d.map(b=>`<div class="row" style="align-items:center;gap:8px"><span style="flex:1">${amankan(b.name)}<br>${amankan(b.phone)}${b.product?'<br>'+amankan(b.product):''}</span><b>${b.bought_on.split('-').reverse().join('/')}</b>${b.phone?tombol(b.phone,'Salin'):''}</div>`).join('');
 }
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-salin]');
@@ -358,12 +359,12 @@ async function isiForm(){
   document.getElementById('buang').hidden=!ada||!koreksi;
   lama.textContent='';
   if(!t)return;
-  const r=await db.from('buyers').select('name,phone').eq('bought_on',t);
+  const r=await db.from('buyers').select('name,phone,product').eq('bought_on',t);
   if(r.error||document.getElementById('tgl').value!==t)return;
   lama.textContent='';
   for(const b of r.data){
     const baris=document.createElement('div'), nama=document.createElement('span'), x=document.createElement('button');
-    baris.className='row'; nama.textContent=b.name+' · '+b.phone; x.textContent='Hapus'; x.style.width='auto';
+    baris.className='row'; nama.textContent=b.name+' · '+b.phone+(b.product?' · '+b.product:''); x.textContent='Hapus'; x.style.width='auto';
     x.onclick=async()=>{
       if(!confirm('Hapus pembeli '+b.name+'?'))return;
       const h=await db.from('buyers').delete().match({bought_on:t,name:b.name,phone:b.phone});
@@ -462,7 +463,7 @@ async function kirim(aksi){
 function isiJual(){
   const t=document.getElementById('tgl').value, v=document.getElementById('nom').value.replace(/\D/g,'');
   if(!t||!v) return alert('Isi tanggal dan total penjualan');
-  const beli=[...document.querySelectorAll('.beli')].map(r=>{const [n,p]=r.querySelectorAll('input');return {bought_on:t,name:n.value.trim(),phone:p.value.trim()}}).filter(b=>b.name||b.phone);
+  const beli=[...document.querySelectorAll('.beli')].map(r=>{const [n,p,q]=r.querySelectorAll('input');return {bought_on:t,name:n.value.trim(),phone:p.value.trim(),product:q.value.trim()}}).filter(b=>b.name||b.phone||b.product);
   if(beli.some(b=>!b.name||!b.phone)) return alert('Lengkapi nama dan no HP pembeli');
   kirim(async()=>{
     const ada=cek(await db.from('daily_sales').select('total').eq('sold_on',t));
