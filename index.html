@@ -262,7 +262,7 @@ function render(){
   const isi=[beranda,
     dashboard(h),
     `<h2 class="judul">Riwayat</h2><input type="month" aria-label="Pilih bulan" value="${bln}" onchange="BLN=this.value;render()"><div>${rows||'Belum ada penjualan di bulan ini.'}</div><b>Total ${rp(hariBln.reduce((a,t)=>a+data.jual[t],0))}</b>`,
-    `<h2 class="judul">Atur</h2><label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div><span class="label">Foto latar</span><button type="button" onclick="pilihLatar()">Tambah foto</button>${daftarLatar()}<button onclick="keluar()">Keluar akun</button>`];
+    `<h2 class="judul">Atur</h2><label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div><span class="label">Foto latar</span><button type="button" onclick="pilihLatar()">Tambah foto</button>${daftarLatar()}<button onclick="keluar()">Keluar akun</button><footer class="hakcipta">© 2027 Waypoint ✨</footer>`];
   app.innerHTML=`<img class="foto" alt=""><div class="kabut"></div>
 <div class="melayang">${data.libur[h.today]?'<div class="stiker"><b>Off Day</b><span>Selamat istirahat</span></div>':`<span>Target hari ini</span><b>${rp(kurang)}</b>`}</div>
 <header><h1><span class="akun">${profil()}<button type="button" class="nama" onclick="gantiNama()" aria-label="Ganti nama">${amankan(NAMAKU)} ✎</button></span>Waypoint</h1><p>${tanggal}</p>${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></header>`
@@ -514,5 +514,6 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   pas();addEventListener('resize',pas);addEventListener('orientationchange',function(){setTimeout(pas,300)});
 })();
 </script>
+<style>.hakcipta{margin-top:auto;padding:14px 0 4px;text-align:center;flex-shrink:0;font:700 15px 'Fredoka',sans-serif;color:var(--ungu);text-shadow:1.5px 1.5px 0 #ff5fa2}</style>
 </body>
 </html>
