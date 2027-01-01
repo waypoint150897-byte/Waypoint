@@ -89,7 +89,7 @@ header h1{font-family:'Archivo Black',sans-serif!important;font-weight:400!impor
 .depan .badan:before{content:"";position:absolute;top:7px;left:50%;margin-left:-22px;width:44px;height:5px;border-radius:3px;background:#fff8}
 .panel{max-height:88%;overflow:auto}.panel>*{flex:none}
 .beli{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.beli input:nth-child(3){grid-column:1/-1}
+.beli input:nth-child(n+3),.beli .tproduk{grid-column:1/-1}.wa{flex:none;padding:10px 14px;border-radius:24px;background:#25d366;color:#08351a;font-weight:700;text-decoration:none}
 .masuk{position:absolute;left:0;right:0;bottom:0}
 /* tab satu baris */
 #app{--atas:80%}#app.buka{--atas:calc(248px + env(safe-area-inset-top))}
@@ -273,7 +273,7 @@ function render(){
     <h2 style="margin:0">Isi penjualan</h2>
     <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${h.today}" onchange="isiForm()">
     <b id="sudah"></b><label for="nom" id="lnom"></label><input id="nom" inputmode="numeric" placeholder="0">
-    <label>Pembeli (boleh kosong)</label><div id="daftar"><div class="beli"><input placeholder="Nama" aria-label="Nama pembeli"><input placeholder="No HP" inputmode="tel" aria-label="No HP"><input placeholder="Produk yang dibeli" aria-label="Produk yang dibeli"></div></div>
+    <label>Pembeli (boleh kosong)</label><div id="daftar"><div class="beli"><input placeholder="Nama" aria-label="Nama pembeli"><input placeholder="No HP" inputmode="tel" aria-label="No HP"><input placeholder="Produk yang dibeli" aria-label="Produk yang dibeli"><button type="button" class="tproduk" onclick="tambahProduk(this)">+ Produk</button></div></div>
     <button onclick="tambahPembeli()">+ Pembeli lain</button>
     <div id="lama"></div><button id="buang" onclick="hapusJual()">Hapus penjualan tanggal ini</button>
     <button class="utama" onclick="isiJual()">Simpan</button><button onclick="sheet(false)">Batal</button></div></div>`;
@@ -306,6 +306,41 @@ function pembeli(bulan){
   const d=data.beli.filter(b=>b.bought_on.startsWith(bulan));
   return [d.length,new Set(d.map(b=>b.phone.replace(/\D/g,'').replace(/^62/,'0'))).size];
 }
+function linkWA(b){
+  const n=b.phone.replace(/\D/g,'').replace(/^0/,'62').replace(/^8/,'628');
+  return 'https://wa.me/'+n+'?text='+encodeURIComponent('Halo Kak '+b.name+', terima kasih sudah belanja 🙏');
+}
+const samar=p=>{const n=p.replace(/\D/g,'');return n.length>7?n.slice(0,4)+'*'.repeat(n.length-7)+n.slice(-3):'****'};
+async function gambarPembeli(grup){
+  const bulan=iso(new Date()).slice(0,7);
+  const d=data.beli.filter(b=>b.bought_on.startsWith(bulan)).sort((a,b)=>a.bought_on.localeCompare(b.bought_on));
+  if(!d.length)return;
+  if(!grup&&!confirm('Gambar ini berisi nomor lengkap. Jangan dibagikan ke grup.'))return;
+  const PER=20, hal=Math.ceil(d.length/PER), files=[];
+  for(let h=0;h<hal;h++){
+    const isi=d.slice(h*PER,(h+1)*PER), c=document.createElement('canvas');
+    c.width=1080;c.height=250+isi.length*104;
+    const g=c.getContext('2d');
+    const tulis=(t,x,y,ukuran,warna,lebar)=>{g.font='600 '+ukuran+'px Fredoka, sans-serif';g.fillStyle=warna;g.fillText(t,x,y,lebar)};
+    g.fillStyle='#fff3b0';g.fillRect(0,0,c.width,c.height);
+    g.fillStyle='#2b1a5e';g.fillRect(0,0,c.width,190);
+    tulis('Daftar Pembeli',40,90,60,'#ffd93d');
+    tulis(bulan.split('-').reverse().join('/')+' · total '+d.length+(hal>1?' · hal '+(h+1)+'/'+hal:''),40,150,34,'#fff');
+    if(!grup)tulis('RAHASIA',850,90,40,'#ff5fa2');
+    isi.forEach((b,i)=>{
+      const y=190+i*104;
+      g.fillStyle=i%2?'#fffaf0':'#fff';g.fillRect(20,y+8,1040,96);
+      tulis((h*PER+i+1)+'. '+b.name,40,y+50,34,'#2b1a5e',560);
+      tulis(grup?samar(b.phone):b.phone,640,y+50,34,'#2b1a5e',400);
+      tulis(b.bought_on.split('-').reverse().join('/')+(b.product?' · '+b.product:''),40,y+90,26,'#6b5b95',1000);
+    });
+    const biner=atob(c.toDataURL('image/png').split(',')[1]);
+    files.push(new File([Uint8Array.from(biner,x=>x.charCodeAt(0))],'pembeli-'+(grup?'grup':'pribadi')+'-'+bulan+'-'+(h+1)+'.png',{type:'image/png'}));
+  }
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{await navigator.share({files})}catch(e){if(e.name!=='AbortError')alert('Gagal membagikan: '+e.message)}
+  }else files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()});
+}
 function daftarBeli(bulan){
   const d=data.beli.filter(b=>b.bought_on.startsWith(bulan)).sort((a,b)=>b.bought_on.localeCompare(a.bought_on));
   if(!d.length)return 'Belum ada pembeli bulan ini.';
@@ -313,7 +348,8 @@ function daftarBeli(bulan){
   const unik=new Map();
   d.forEach(b=>{const k=b.phone.replace(/\D/g,'').replace(/^62/,'0');if(k&&!unik.has(k))unik.set(k,b.name+' - '+b.phone)});
   return (unik.size?tombol([...unik.values()].join('\n'),'Salin semua'):'')+
-    d.map(b=>`<div class="row" style="align-items:center;gap:8px"><span style="flex:1">${amankan(b.name)}<br>${amankan(b.phone)}${b.product?'<br>'+amankan(b.product):''}</span><b>${b.bought_on.split('-').reverse().join('/')}</b>${b.phone?tombol(b.phone,'Salin'):''}</div>`).join('');
+    '<button type="button" onclick="gambarPembeli(true)">Gambar untuk grup</button><button type="button" onclick="gambarPembeli(false)">Gambar pribadi (lengkap)</button>'+
+    d.map(b=>`<div class="row" style="align-items:center;gap:8px"><span style="flex:1">${amankan(b.name)}<br>${amankan(b.phone)}${b.product?'<br>'+amankan(b.product):''}</span><b>${b.bought_on.split('-').reverse().join('/')}</b>${b.phone?`<a class="wa" href="${linkWA(b)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`).join('');
 }
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-salin]');
@@ -360,7 +396,7 @@ async function isiForm(){
   document.getElementById('buang').hidden=!ada||!koreksi;
   lama.textContent='';
   if(!t)return;
-  const r=await db.from('buyers').select('name,phone,product').eq('bought_on',t);
+  const r=await db.from('buyers').select('*').eq('bought_on',t);
   if(r.error||document.getElementById('tgl').value!==t)return;
   lama.textContent='';
   for(const b of r.data){
@@ -368,10 +404,13 @@ async function isiForm(){
     baris.className='row'; nama.textContent=b.name+' · '+b.phone+(b.product?' · '+b.product:''); x.textContent='Hapus'; x.style.width='auto';
     x.onclick=async()=>{
       if(!confirm('Hapus pembeli '+b.name+'?'))return;
-      const h=await db.from('buyers').delete().match({bought_on:t,name:b.name,phone:b.phone});
+      let q=db.from('buyers').delete();
+      if(b.id!=null)q=q.eq('id',b.id);
+      else{q=q.match({bought_on:t,name:b.name,phone:b.phone});q=b.product==null?q.is('product',null):q.eq('product',b.product)}
+      const h=await q;
       if(h.error)return alert('Gagal: '+h.error.message);
       baris.remove();
-      const i=data.beli.findIndex(o=>o.bought_on===t&&o.phone===b.phone);
+      const i=data.beli.findIndex(o=>o.bought_on===t&&o.name===b.name&&o.phone===b.phone&&(o.product||'')===(b.product||''));
       if(i>=0)data.beli.splice(i,1);
       const [n,u]=pembeli(iso(new Date()).slice(0,7));
       document.getElementById('nbeli').textContent=n;document.getElementById('nunik').textContent=u;
@@ -382,7 +421,7 @@ async function isiForm(){
 }
 function hapusJual(){
   const t=document.getElementById('tgl').value;
-  if(confirm('Hapus total penjualan '+t.split('-').reverse().join('/')+'?'))kirim(async()=>cek(await db.from('daily_sales').delete().eq('sold_on',t)));
+  if(confirm('Hapus total penjualan '+t.split('-').reverse().join('/')+' beserta semua pembelinya?'))kirim(async()=>{cek(await db.from('buyers').delete().eq('bought_on',t));cek(await db.from('daily_sales').delete().eq('sold_on',t))});
 }
 if(db)db.auth.onAuthStateChange(()=>setTimeout(()=>{ambilNama();muatLatar()},0));
 // foto latar pilihan sendiri, disimpan di Supabase Storage
@@ -454,7 +493,8 @@ setInterval(gantiGambar,1000);
 let HARIINI=iso(new Date());
 setInterval(()=>{const t=iso(new Date());if(t!==HARIINI&&document.querySelector('#app .melayang')&&!document.querySelector('#sheet.buka, input:focus')){HARIINI=t;BLN='';render()}},30000);
 function go(p){const a=document.getElementById('app');if(p===page)a.classList.toggle('buka');page=p;a.querySelectorAll('.isi').forEach(el=>el.scrollTop=0);tumpuk()}
-function tambahPembeli(){const d=document.getElementById('daftar'),r=d.firstElementChild.cloneNode(true);r.querySelectorAll('input').forEach(i=>i.value='');d.append(r)}
+function tambahPembeli(){const d=document.getElementById('daftar'),r=d.firstElementChild.cloneNode(true);r.querySelectorAll('.ekstra').forEach(i=>i.remove());r.querySelectorAll('input').forEach(i=>i.value='');d.append(r)}
+function tambahProduk(b){const i=document.createElement('input');i.className='ekstra';i.placeholder='Produk lainnya';i.setAttribute('aria-label','Produk lainnya');b.before(i);i.focus()}
 let sibuk=false;
 async function kirim(aksi){
   if(sibuk)return; sibuk=true;
@@ -464,7 +504,7 @@ async function kirim(aksi){
 function isiJual(){
   const t=document.getElementById('tgl').value, v=document.getElementById('nom').value.replace(/\D/g,'');
   if(!t||!v) return alert('Isi tanggal dan total penjualan');
-  const beli=[...document.querySelectorAll('.beli')].map(r=>{const [n,p,q]=r.querySelectorAll('input');return {bought_on:t,name:n.value.trim(),phone:p.value.trim(),product:q.value.trim()}}).filter(b=>b.name||b.phone||b.product);
+  const beli=[...document.querySelectorAll('.beli')].map(r=>{const [n,p,...q]=r.querySelectorAll('input');return {bought_on:t,name:n.value.trim(),phone:p.value.trim(),product:q.map(i=>i.value.trim()).filter(Boolean).join(', ')}}).filter(b=>b.name||b.phone||b.product);
   if(beli.some(b=>!b.name||!b.phone)) return alert('Lengkapi nama dan no HP pembeli');
   kirim(async()=>{
     const ada=cek(await db.from('daily_sales').select('total').eq('sold_on',t));
