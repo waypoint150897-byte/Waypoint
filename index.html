@@ -614,7 +614,9 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   pas();addEventListener('resize',pas);addEventListener('orientationchange',function(){setTimeout(pas,300)});
 })();
 </script>
-<style>.hakcipta{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) * .5 + 6px);z-index:8;pointer-events:none;text-align:center;font:700 13px 'Fredoka',sans-serif;color:var(--ungu);text-shadow:1px 1px 0 #ff5fa2}.lembar .isi{padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}</style>
+<style>#app:not(.buka) .isi>:not(.judul):not(.ringkas){display:none!important}
+#app.buka .hakcipta{display:none}
+.hakcipta{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) * .5 + 6px);z-index:8;pointer-events:none;text-align:center;font:700 13px 'Fredoka',sans-serif;color:var(--ungu);text-shadow:1px 1px 0 #ff5fa2}.lembar .isi{padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}</style>
 <style>.grafik{position:relative;height:130px;flex-shrink:0}.grafik .garis{position:absolute;left:0;right:0;border-top:2px dashed var(--ungu);pointer-events:none}.angka{display:flex;gap:2px;margin-top:-8px;font-size:10px}.angka span{flex:1;min-width:0;display:flex;justify-content:center;white-space:nowrap}</style>
 </body>
 </html>
