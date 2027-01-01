@@ -365,9 +365,12 @@ function dashboard(h){
   const rata=isian.length?h.total/isian.length:0;
   const sisaHari=Math.max(0,h.hari-(data.jual[h.today]!==undefined?1:0));
   const terbaik=isian.reduce((a,b)=>b[1]>a[1]?b:a,['',0]);
-  const maks=Math.max(1,terbaik[1]);
+  const garis=TARGET/26, maks=Math.max(1,terbaik[1],garis)*1.15;
+  const akhir=new Date(h.now.getFullYear(),h.now.getMonth()+1,0).getDate();
+  let angka='';
   let batang='';
-  for(let i=1;i<=h.now.getDate();i++){
+  for(let i=1;i<=akhir;i++){
+    angka+=`<span>${i===1||i===akhir||(i%5===0&&akhir-i>2)?i:''}</span>`;
     const n=data.jual[h.bulan+'-'+String(i).padStart(2,'0')]||0;
     batang+=`<i style="height:${n/maks*100}%" title="Tgl ${i}: ${rp(n)}"></i>`;
   }
@@ -377,7 +380,7 @@ function dashboard(h){
   ${k('Sisa target',rp(Math.max(0,TARGET-h.total)))}${k('Perlu per hari',rp(h.harian))}
   ${k('Rata-rata per hari terisi',rp(rata))}${k('Proyeksi akhir bulan',rp(h.total+rata*sisaHari))}
   ${k('Hari terbaik',terbaik[1]?terbaik[0].slice(8)+'/'+terbaik[0].slice(5,7)+' · '+rp(terbaik[1]):'-')}${k('Sisa hari kerja',h.hari)}
-  </div><b>Penjualan harian, tgl 1–${h.now.getDate()}</b><div class="grafik">${batang}</div><b>Daftar pembeli bulan ini</b><div id="dbeli">${daftarBeli(h.bulan)}</div>`;
+  </div><b>Penjualan harian, tgl 1–${akhir}</b><div class="grafik">${batang}<span class="garis" style="bottom:${garis/maks*100}%"></span></div><div class="angka">${angka}</div><small>Garis putus-putus: target ${rp(garis)} per hari</small><b>Daftar pembeli bulan ini</b><div id="dbeli">${daftarBeli(h.bulan)}</div>`;
 }
 function sheet(buka,t){
   document.getElementById('sheet').classList.toggle('buka',buka);
@@ -556,5 +559,6 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 })();
 </script>
 <style>.hakcipta{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) * .5 + 6px);z-index:8;pointer-events:none;text-align:center;font:700 13px 'Fredoka',sans-serif;color:var(--ungu);text-shadow:1px 1px 0 #ff5fa2}.lembar .isi{padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}</style>
+<style>.grafik{position:relative;height:130px;flex-shrink:0}.grafik .garis{position:absolute;left:0;right:0;border-top:2px dashed var(--ungu);pointer-events:none}.angka{display:flex;gap:2px;margin-top:-8px;font-size:10px}.angka span{flex:1;min-width:0;display:flex;justify-content:center;white-space:nowrap}</style>
 </body>
 </html>
