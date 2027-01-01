@@ -502,5 +502,17 @@ document.addEventListener('input',e=>{const el=e.target;if(el.id==='nom'||el.id=
 mulai();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
+<style>html.penuh,html.penuh body{height:var(--layar);min-height:var(--layar);margin:0}html.penuh #app{height:var(--layar)!important;max-height:none;bottom:auto}</style>
+<script>
+(function(){
+  var d=document.documentElement;
+  function pas(){
+    var app=navigator.standalone===true, tegak=matchMedia('(orientation:portrait)').matches;
+    if(app&&tegak){d.style.setProperty('--layar',screen.height+'px');d.classList.add('penuh');}
+    else d.classList.remove('penuh');
+  }
+  pas();addEventListener('resize',pas);addEventListener('orientationchange',function(){setTimeout(pas,300)});
+})();
+</script>
 </body>
 </html>
