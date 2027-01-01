@@ -146,6 +146,12 @@ header h1{color:var(--kuning)!important;text-shadow:3px 3px 0 var(--permen),6px 
 .lembar:nth-of-type(1).depan .badan{border-top-left-radius:0}
 .lembar:nth-of-type(4).depan .badan{border-top-right-radius:0}
 </style>
+<style>
+.melayang em{display:block;font:600 16px 'Fredoka',sans-serif;margin-top:4px;text-shadow:2px 2px 0 var(--permen),0 2px 8px #000}
+.hari{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;font-weight:700}
+.isi .hari button{padding:0;min-height:44px}
+.isi .hari button.dipilih,.isi .grid button.dipilih{background:var(--permen)!important;font-weight:700}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -169,6 +175,8 @@ try{TARGET=Number(localStorage.getItem('waypoint-target'))||TARGET}catch(e){}
 const db=window.supabase&&supabase.createClient('https://ebdyorzoyzayqlbkkxhb.supabase.co','sb_publishable_T39MMstlq1W7CqHxkWq13Q__VNDNioE');
 const cek=r=>{if(r.error)throw r.error;return r.data};
 async function muat(){
+  const u=await db.auth.getUser();
+  if(u.data.user)JADWAL=u.data.user.user_metadata?.jadwal||{};
   const bln1=iso(new Date()).slice(0,7)+'-01';
   const [j,l,t,p]=await Promise.all([db.from('daily_sales').select('sold_on,total').order('sold_on',{ascending:false}),db.from('days_off').select('off_on').order('off_on',{ascending:false}),db.from('settings').select('target,foto'),db.from('buyers').select('bought_on,name,phone,product').gte('bought_on',bln1)]);
   data={jual:Object.fromEntries(cek(j).map(r=>[r.sold_on,Number(r.total)])),libur:Object.fromEntries(cek(l).map(r=>[r.off_on,true])),beli:cek(p)};
@@ -177,6 +185,44 @@ async function muat(){
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
+// === Jadwal shift (P = pagi, S = siang; Off memakai tabel days_off) ===
+let JADWAL={}, MINGGU=0, sibukJadwal=false;
+const SHIFT={P:'Pagi · 09.00–16.00',S:'Siang · 14.00–21.00'};
+const teksShift=t=>SHIFT[JADWAL[t]]||'Jadwal belum diisi';
+function formJadwal(){
+  const a=new Date(); a.setDate(a.getDate()-(a.getDay()+6)%7+MINGGU*7);
+  let baris='';
+  for(let i=0;i<7;i++){
+    const d=new Date(a.getFullYear(),a.getMonth(),a.getDate()+i), t=iso(d);
+    const pilih=data.libur[t]?'O':JADWAL[t];
+    const tombol=(k,l)=>`<button type="button" class="${pilih===k?'dipilih':''}" aria-pressed="${pilih===k}" onclick="isiJadwal('${t}','${k}')">${l}</button>`;
+    baris+=`<div class="hari"><span>${d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'numeric'})}</span>${tombol('P','Pagi')}${tombol('S','Siang')}${tombol('O','Off')}</div>`;
+  }
+  const tab=(n,l)=>`<button type="button" class="${MINGGU===n?'dipilih':''}" onclick="MINGGU=${n};gambarUlang()">${l}</button>`;
+  return `<span class="label">Jadwal kerja</span><div class="grid">${tab(0,'Minggu ini')}${tab(1,'Minggu depan')}</div><div>${baris}</div>`;
+}
+// render ulang tanpa melompat ke atas
+function gambarUlang(){
+  const pos=[...document.querySelectorAll('.isi')].map(e=>e.scrollTop);
+  render();
+  document.querySelectorAll('.isi').forEach((e,i)=>e.scrollTop=pos[i]);
+}
+async function isiJadwal(t,k){
+  if(sibukJadwal)return; sibukJadwal=true;
+  try{
+    const batal=(data.libur[t]?'O':JADWAL[t])===k;
+    const lama=new Date(); lama.setDate(lama.getDate()-14);
+    const baru=Object.fromEntries(Object.entries(JADWAL).filter(([x])=>x>=iso(lama)));
+    if(batal||k==='O')delete baru[t]; else baru[t]=k;
+    const r=await db.auth.updateUser({data:{jadwal:baru}});
+    if(r.error)throw r.error;
+    JADWAL=baru;
+    if(k==='O'&&!batal){if(!data.libur[t])cek(await db.from('days_off').insert({off_on:t}))}
+    else if(data.libur[t])cek(await db.from('days_off').delete().eq('off_on',t));
+    await muat();gambarUlang();
+  }catch(e){alert('Jadwal gagal disimpan: '+e.message)}
+  sibukJadwal=false;
+}
 function hitung(){
   const now=new Date(), today=iso(now), bulan=today.slice(0,7);
   const akhir=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
@@ -252,7 +298,7 @@ function render(){
     ? `<h2 class="judul">Off Day</h2><p>Istirahat dulu. Target dibagi ke hari kerja yang tersisa.</p>`
     : (h.total>=TARGET
       ? `<h2 class="judul">Tercapai!</h2><div class="baris">${rp(h.total)} bulan ini</div>`
-      : `<h2 class="judul">Hari ini</h2><span class="label">Target hari ini</span><div class="big${kurang?'':' lunas'}">${kurang?'':'✓ '}${rp(kurang)}</div>
+      : `<h2 class="judul">Hari ini</h2><span class="label">Target hari ini</span><b>${teksShift(h.today)}</b><div class="big${kurang?'':' lunas'}">${kurang?'':'✓ '}${rp(kurang)}</div>
 <div class="baris"><span>Masuk / target</span><b>${rp(masukIni)} / ${rp(h.harian)}</b></div>
 <div class="baris"><span>Sisa target</span><b>${rp(Math.max(0,TARGET-h.total))}</b></div>
 <div class="bar"><i style="width:${persen}%"></i></div><span class="label">${Math.floor(persen)}% tercapai</span>`)
@@ -262,9 +308,9 @@ function render(){
   const isi=[beranda,
     dashboard(h),
     `<h2 class="judul">Riwayat</h2><input type="month" aria-label="Pilih bulan" value="${bln}" onchange="BLN=this.value;render()"><div>${rows||'Belum ada penjualan di bulan ini.'}</div><b>Total ${rp(hariBln.reduce((a,t)=>a+data.jual[t],0))}</b>`,
-    `<h2 class="judul">Atur</h2><label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div><span class="label">Foto latar</span><button type="button" onclick="pilihLatar()">Tambah foto</button>${daftarLatar()}<button onclick="keluar()">Keluar akun</button>`];
+    `<h2 class="judul">Atur</h2>${formJadwal()}<label class="label" for="trg">Target bulan ini (Rp)</label><input id="trg" inputmode="numeric" value="${TARGET.toLocaleString('id-ID')}"><button class="utama" onclick="simpanTarget()">Simpan target</button><span class="label">Hari libur</span><input id="lbr" type="date" value="${h.today}" aria-label="Tanggal libur"><button onclick="tambahLibur()">Tandai libur</button><div>${list||'Isi jadwal libur minggu ini.'}</div><span class="label">Foto latar</span><button type="button" onclick="pilihLatar()">Tambah foto</button>${daftarLatar()}<button onclick="keluar()">Keluar akun</button>`];
   app.innerHTML=`<img class="foto" alt=""><div class="kabut"></div>
-<div class="melayang">${data.libur[h.today]?'<div class="stiker"><b>Off Day</b><span>Selamat istirahat</span></div>':`<span>Target hari ini</span><b>${rp(kurang)}</b>`}</div>
+<div class="melayang">${data.libur[h.today]?'<div class="stiker"><b>Off Day</b><span>Selamat istirahat</span></div>':`<span>Target hari ini</span><em>${teksShift(h.today)}</em><b>${rp(kurang)}</b>`}</div>
 <header><h1><span class="akun">${profil()}<button type="button" class="nama" onclick="gantiNama()" aria-label="Ganti nama">${amankan(NAMAKU)} ✎</button></span>Waypoint</h1><p>${tanggal}</p>${jejak(persen)}<p>${Math.floor(persen)}% tercapai, ${h.hari} hari kerja tersisa</p></header>`
     +HAL.map((k,i)=>`<section class="lembar" style="--warna:${WARNA[i]};--x:${X[i]}"><div class="badan""><div class="isi">${isi[i].replace('</h2>',`</h2><div class="ringkas">${ringkas[i]}</div>`)}</div></div><button class="lidah" onclick="go('${k}')">${NAMA[i]}</button></section>`).join('')
     +`
